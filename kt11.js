@@ -1,76 +1,125 @@
-// KT1-1. Core boundaries and tray offsets follow the existing field photo viewer.
-function kt11Data(h){
- const core=[[0, 1.3, "CW?", "Màu nâu đỏ, bở rời. Có thể có lớp phủ."], [1.3, 2.4, "CW–HW", "Nâu đỏ, nhiều cục và đoạn dạng trụ."], [2.4, 4, "CW–HW", "Vật liệu xám nâu xen mảnh hạt thô."], [4, 5.6, "CW–HW", "Nhiều mảnh ngắn, nền xám và nâu."], [5.6, 7, "CW–HW", "Xen đoạn trụ màu be và vật liệu rời."], [7, 8, "CW–HW", "Dạng trụ, có vết nứt ngang."], [8, 9.3, "CW–HW", "Mẫu vàng nâu, có vùng rời vụn."], [9.3, 11, "CW–HW", "Xám be, có các đoạn hình trụ dài."], [11, 11.8, "CW–HW", "Nõn nâu chuyển sang đá hạt rõ ở cuối hiệp."], [11.8, 13.25, "SW", "Chuyển sang granit đốm, vài mặt tách xiên."], [13.25, 14.55, "MW–SW", "Nhiều đoạn ngắn và vết ố nâu quanh 13,3–13,6 m."], [14.55, 16, "SW–UW", "Đoạn dài, ít mặt tách rõ."], [16, 17.6, "SW–UW", "Nõn dài, đá xám trắng có vệt mảnh."], [17.6, 19, "SW", "Vết ố cục bộ và một đoạn ngắn cuối hàng."], [19, 20.7, "SW–UW", "Nõn dài, có vệt trắng mảnh ở cuối hàng 19–20 m."], [20.7, 22, "MW–SW", "Cụm mảnh ngắn, ố nâu quanh 21,3 m."], [22, 23.5, "SW–UW", "Hai đoạn dài chiếm phần lớn hiệp."], [23.5, 25.2, "SW", "Có vệt ố nâu và mặt tách gần đầu hiệp."]]
- const offsets=[44,227,365,32,135,255,355,17,114,233,336,21,119,230,330,24,146,255,364,33,141,261,359,26,128,240]
- const heights=[480,456,441,436,483,468,447]
+// Borehole tracks use the actual interval limits of each source.
+function profileData(h){
+ const first=h.id==='KT1-1',photo=pic(h),journal=!photo&&!!h.drillRuns
+ let core=[],offsets=[],heights=[]
+ if(first){
+ core=[[0, 1.3, "CW?", "Màu nâu đỏ, bở rời. Có thể có lớp phủ."], [1.3, 2.4, "CW–HW", "Nâu đỏ, nhiều cục và đoạn dạng trụ."], [2.4, 4, "CW–HW", "Vật liệu xám nâu xen mảnh hạt thô."], [4, 5.6, "CW–HW", "Nhiều mảnh ngắn, nền xám và nâu."], [5.6, 7, "CW–HW", "Xen đoạn trụ màu be và vật liệu rời."], [7, 8, "CW–HW", "Dạng trụ, có vết nứt ngang."], [8, 9.3, "CW–HW", "Mẫu vàng nâu, có vùng rời vụn."], [9.3, 11, "CW–HW", "Xám be, có các đoạn hình trụ dài."], [11, 11.8, "CW–HW", "Nõn nâu chuyển sang đá hạt rõ ở cuối hiệp."], [11.8, 13.25, "SW", "Chuyển sang granit đốm, vài mặt tách xiên."], [13.25, 14.55, "MW–SW", "Nhiều đoạn ngắn và vết ố nâu quanh 13,3–13,6 m."], [14.55, 16, "SW–UW", "Đoạn dài, ít mặt tách rõ."], [16, 17.6, "SW–UW", "Nõn dài, đá xám trắng có vệt mảnh."], [17.6, 19, "SW", "Vết ố cục bộ và một đoạn ngắn cuối hàng."], [19, 20.7, "SW–UW", "Nõn dài, có vệt trắng mảnh ở cuối hàng 19–20 m."], [20.7, 22, "MW–SW", "Cụm mảnh ngắn, ố nâu quanh 21,3 m."], [22, 23.5, "SW–UW", "Hai đoạn dài chiếm phần lớn hiệp."], [23.5, 25.2, "SW", "Có vệt ố nâu và mặt tách gần đầu hiệp."]]
+ offsets=[44,227,365,32,135,255,355,17,114,233,336,21,119,230,330,24,146,255,364,33,141,261,359,26,128,240]
+ heights=[480,456,441,436,483,468,447]
+
+ }else if(h.id==='KT1-4'){
+  core=[[0, 2, "", "Nâu đỏ đến xám, vật liệu rời xen đoạn trụ. "], [2, 3.5, "", "Mảnh đá đốm xen nền nâu xám. "], [3.5, 5, "", "Cục rời và đoạn trụ xám be xen nhau. Đọc kèm thẻ liền kề"], [5, 7, "", "Nõn màu be, phần cuối vỡ vụn. Đọc kèm thẻ liền kề"], [7, 8.5, "", "Mảnh rời ở đầu hiệp, tiếp đến nõn xám. "], [8.5, 10, "", "Xám be, xen mảng nâu vàng. "], [10, 11.5, "", "Nõn xám nâu còn dạng trụ. "], [11.5, 13, "", "Chuyển sang đá dạng hạt, đốm đen trắng. "], [13, 14.4, "", "Tách dọc, xiên và ố nâu cục bộ. Đọc kèm thẻ liền kề"], [14.4, 16, "", "Đá đốm xám trắng, đường sáng mảnh. "], [16, 17.5, "", "Nõn khá dài, vài mặt tách xiên. "], [17.5, 19, "", "Nhiều vết tách xiên về cuối hiệp. "], [19, 20.5, "", "Mảnh ngắn có vệt nâu gỉ, sau đó dài hơn. "], [20.5, 22, "", "Đá đốm xám trắng, phần lớn còn dạng trụ. "], [22, 23.5, "", "Đoạn dài xen một số mặt tách. "], [23.5, 25, "", "Đá hạt rõ, có đoạn màu sẫm. "], [25, 26, "", "Nõn dài có vết nâu mảnh. "], [26, 27, "", "Nhiều đoạn ngắn, có vết tách xiên. "], [27, 28, "", "Đoạn trụ dài ở phần cuối hiệp. "], [28, 29, "", "Đá xám, dải màu sẫm. "], [29, 30.3, "", "Một số mặt tách gần cuối hiệp. "], [30.3, 31.8, "", "Đá xám đốm, vài vết tách. "], [31.8, 33, "", "Màu sẫm, vệt sáng và mặt tách xiên. "]]
+  offsets=[45, 215, 415, 598, 39, 215, 383, 581, 56, 235, 433, 616, 45, 225, 430, 623, 27, 247, 418, 586, 56, 224, 425, 592, 37, 217, 406, 591, 33, 221, 425, 605, 74]
+  heights=[752,719,758,786,729,745,748,758,742]
+ }
  const pieces=(a,b)=>{
   let out=[]
   for(let i=Math.floor(a);i<b&&i<offsets.length;i++){
-   const tray=Math.floor((i+1)/4),start=Math.max(i,a),end=Math.min(i+1,b,25.2),factor=i===25?1.13168724:1
-   out.push({tray,start,end,x:(start-i)*factor,w:(end-start)*factor,y:offsets[i]/heights[tray],height:74/heights[tray]})
+   const tray=Math.floor((i+(first?1:0))/4),start=Math.max(i,a),end=Math.min(i+1,b),factor=first&&i===25?1.13168724:1
+   out.push({tray,start,end,x:(start-i)*factor,w:(end-start)*factor,y:offsets[i]/heights[tray],height:(first?74:110)/heights[tray]})
   }
   return out
  }
  const make=(key,name,data)=>data.map(([a,b,v,...more],i)=>({key:key+i,group:key,name,a,b,v,more,i}))
- const runs=make('r','Hiệp',core),tests=[...make('w','Đổ nước',h.water),...make('l','Ép nước',h.lu)],grout=make('g','Phụt vữa',h.grout)
- const missing={key:'missing',group:'missing',name:'Chưa có ảnh nõn',a:core.at(-1)[1],b:h.depth}
- const sections=[...runs,missing,...tests,...grout]
+ const tests=[...make('w','Đổ nước',h.water),...make('l','Ép nước',h.lu)]
+ const grout=make('g','Phụt vữa',aggregates(h)).sort((a,b)=>a.a-b.a)
+ const extent=Math.max(h.depth,...[...tests,...grout].map(r=>r.b))
+ let runs=make('r','Hiệp',core)
+ if(photo&&runs.at(-1).b<extent)runs.push({key:'missing',group:'missing',name:'Chưa có ảnh nõn',a:runs.at(-1).b,b:extent})
+ if(journal)runs=make('j','Nhật ký khoan',h.drillRuns.map(([day,a,b])=>[a,b,day+'/2026']))
+ if(!photo&&!journal){
+  // These are navigation intervals, never presented as recovered core runs.
+  const ranges=[]
+  for(let a=0;a<extent;a+=5){
+   let b=Math.min(a+5,extent)
+   if(extent-b<1) b=extent
+   ranges.push([a,b,''])
+   if(b===extent)break
+  }
+  runs=make('d','Khoảng tra cứu',ranges)
+ }
+ const sections=[...runs,...tests,...grout]
  const id=t=>String(t.i+1).padStart(2,'0')
  const label=t=>t.name+(t.group==='r'?' '+id(t):'')
  const rl=t=>range(h.z-t.a,h.z-t.b)+' mRL'
- const value=t=>t.group==='l'?fmt(t.v)+' LU':t.group==='w'?'K = '+exp(t.v)+' cm/s':t.group==='g'?fmt(t.v,1)+' lít':t.v||''
+ const value=t=>t.group==='l'?fmt(t.v)+' LU':t.group==='w'?t.v==null?'Mất nước':'K = '+exp(t.v)+' cm/s':t.group==='g'?fmt(t.v,1)+' lít':t.v||''
  const info=t=>label(t)+' · '+range(t.a,t.b)+' m&#10;'+rl(t)+'&#10;'+value(t)
- const strip=t=>'<span class="k-strips">'+pieces(t.a,t.b).map(p=>`<span style="flex:${p.end-p.start}"><img alt="" src="assets/kt1-1-${p.tray+1}.webp" style="left:${-100*p.x/p.w}%;width:${100/p.w}%;top:${-100*p.y/p.height}%;height:${100/p.height}%"></span>`).join('')+'</span>'
- return {runs,tests,grout,sections,missing,pieces,id,label,rl,value,info,strip}
+ const strip=t=>'<span class="k-strips">'+pieces(t.a,t.b).map(p=>`<span style="flex:${p.end-p.start}"><img alt="" src="assets/${h.id.toLowerCase()}-${p.tray+1}.webp" style="left:${-100*p.x/p.w}%;width:${100/p.w}%;top:${-100*p.y/p.height}%;height:${100/p.height}%"></span>`).join('')+'</span>'
+ return {first,photo,journal,extent,runs,tests,grout,sections,pieces,id,label,rl,value,info,strip}
 }
-function kt11Log(h){
- const {runs,tests,grout,missing,id,label,rl,value,info,strip}=kt11Data(h)
- const scale=48,pos=({a,b})=>'top:'+a*scale+'px;height:'+(b-a)*scale+'px;'
+function profileLog(h){
+ const {first,photo,journal,extent,runs,tests,grout,id,label,rl,value,info,strip}=profileData(h)
+ const scale=extent>45?36:48,pos=({a,b})=>'top:'+a*scale+'px;height:'+(b-a)*scale+'px;'
  const pair=(a,b)=>'<span>'+fmt(a)+'<br>'+fmt(b)+'</span>'
- const action=t=>`type="button" data-kt="${t.key}" data-tip="${info(t)}" aria-label="${label(t)}, ${range(t.a,t.b)} m, ${value(t)}" style="${pos(t)}"`
- const headers=[['Hiệp','số'],['Sâu','m'],['Cao độ','mRL'],['Đới','hồ sơ'],['Đới','từ ảnh'],['Nõn khoan theo hiệp','Chọn ảnh để xem khay nõn'],['Đổ nước và ép nước','K (cm/s) · LU'],['Phụt vữa · 17/12/2026','Lít · Xi măng (kg) · Áp suất (bar)']]
- const peak=Math.max(...grout.map(t=>t.v))
+ const action=(t,extra='')=>`type="button" data-kt="${t.key}" data-tip="${info(t)}" aria-label="${label(t)}, ${range(t.a,t.b)} m, ${value(t)}" style="${pos(t)}${extra}"`
+ const headers=[[photo?'Hiệp':'Đoạn','số'],['Sâu','m'],['Cao độ','mRL'],['Đới','hồ sơ'],...(photo?[['Đới','từ ảnh'],['Nõn khoan theo hiệp','Chọn ảnh để xem khay nõn']]:[[journal?'Nhật ký khoan':'Khoảng tra cứu','Chưa có ảnh nõn']]),['Đổ nước và ép nước','K (cm/s) · LU'],[first?'Phụt vữa · 17/12/2026':'Phụt vữa','Lít · Xi măng (kg) · Áp suất (bar)']]
+ const peak=Math.max(0,...grout.map(t=>t.v))
  const test=t=>{
-  let water=t.group==='w',c=water?'#037582':color(t.v),k=water?t.v:t.v*1.3e-5
-  return `<button class="k-box" ${action(t)}><span style="--tone:${c}">
-   <b>${water?'Đổ nước · ':''}${range(t.a,t.b)} m</b><small>${rl(t)}</small>
-   <strong>${water?'K = '+exp(k):value(t)}</strong>
-   ${water?'<small>Q ổn định 2,19 lít/phút</small>':'<b style="color:var(--tone)">'+(t.v<3?'Dưới 3 LU':'Gấp '+fmt(t.v/3)+' lần ngưỡng 3 LU')+'</b><small>K ≈ '+exp(k)+'</small>'}
+  const water=t.group==='w',c=water?t.v===null?'#111':'#037582':color(t.v),k=water?t.v:t.v*1.3e-5
+  const shared=tests.filter(o=>o.a<t.b&&o.b>t.a)
+  const lane=shared.length>1?'left:'+(shared.indexOf(t)*50)+'%;width:50%;':''
+  const small=(t.b-t.a)*scale<75
+  return `<button class="k-box ${lane?'k-lane':''} ${small?'k-short':''}" ${action(t,lane)}><span style="--tone:${c}">
+   <b>${water&&!small?'Đổ nước · ':''}${range(t.a,t.b)} m</b><small>${rl(t)}</small>
+   <strong>${water?t.v===null?'Mất nước':'K = '+exp(k):value(t)}</strong>
+   ${water?(first?'<small>Q ổn định 2,19 lít/phút</small>':''):'<b style="color:var(--tone)">'+(t.v<3?'Dưới 3 LU':lane?'≥ 3 LU':'Gấp '+fmt(t.v/3)+' lần ngưỡng 3 LU')+'</b><small>K ≈ '+exp(k)+'</small>'}
    </span></button>`
  }
  const injection=t=>{
-  const [kg,p,mix]=t.more
-  return `<button class="k-box k-grout" ${action(t)}><span style="--tone:${t.v===peak?'#bd510e':'#00776a'}">
+  const [kg,p,mix]=t.more,compact=(t.b-t.a)*scale<165
+  return `<button class="k-box k-grout ${compact?'k-compact':''}" ${action(t)}><span style="--tone:${t.v===peak?'#bd510e':'#00776a'}">
    <b>${range(t.a,t.b)} m</b><small>${rl(t)}</small><strong>${value(t)}</strong>
-   <span class="gauge"><i style="width:${100*t.v/peak}%"></i></span>
-   <b>XM ${fmt(kg)} kg</b><small>${fmt(kg/(t.b-t.a))} kg/m${p==null?'':' · '+fmt(p,1)+' bar'}</small><b>${mix}</b>
+   <span class="gauge"><i style="width:${peak?100*t.v/peak:0}%"></i></span>
+   <b>XM ${fmt(kg)} kg</b><small>${fmt(kg/(t.b-t.a))} kg/m${p.length?' · '+p.map(v=>fmt(v,1)).join(' / ')+' bar':''}</small><b>${mix.length>1?mix.length+' cấp phối':mix[0]}</b>
    </span></button>`
  }
- return `<section class="logbook block kt-live" aria-label="Biểu đồ tổng hợp KT1-1">
- <div class="k-tool row"><div><h2>Nõn khoan, độ thấm và phụt vữa</h2><p>Chọn hiệp khoan hoặc đoạn thí nghiệm để đối chiếu theo độ sâu.</p></div>
- <form id="kLocate"><select aria-label="Tra theo"><option value="d">Độ sâu (m)</option><option value="z">Cao độ (mRL)</option></select><input type="text" inputmode="decimal" placeholder="0–33 m" aria-label="Giá trị tra cứu" required><button class="btn primary">Tra cứu</button></form></div>
- <div class="logscroll"><div class="k-grid">
+ const row=t=>{
+  const empty=t.group==='missing',base=pair(t.a,t.b)+pair(h.z-t.a,h.z-t.b)
+  let detail=''
+  if(empty)detail='<span>Chưa có ảnh nõn từ '+fmt(t.a)+' đến '+fmt(t.b)+' m<small>Chọn để xem kết quả thấm và phụt vữa</small></span>'
+  else if(photo)detail=`<b class="k-zone" style="background:${({'CW?':'#eab284','CW–HW':'#f6d8a9','SW':'#bfe0d8','MW–SW':'#f3e2b3','SW–UW':'#c9e0ed'})[t.v]||'#f3f7f9'}">${t.v||'—'}</b>${strip(t)}`
+  else {
+   const count=arr=>arr.filter(r=>r.a<t.b&&r.b>t.a).length
+   detail=`<span class="k-interval"><b>${journal?t.v:range(t.a,t.b)+' m'}</b><small>${journal?'Khoan '+fmt(t.b-t.a)+' m':count(tests)+' đoạn thử · '+count(grout)+' đoạn phụt'}</small></span>`
+  }
+  return `<button class="k-run ${empty?'k-empty':''}" ${action(t)}><b>${empty?'—':id(t)}</b>${base}${detail}</button>`
+ }
+ const geoColors={IA1:'#f2cca2',IA2:'#f7dea9',IB:'#f3e7bf',IIA:'#c9e6df',IIB:'#c8dfe9'}
+ const levelsGW=first?[[h.gw,'Tổng hợp'],[54.25,'Ép nước'],[53.55,'Đổ nước']]:[]
+ const gaps=[]
+ if(!h.lu.length)gaps.push('Chưa có kết quả ép nước')
+ if(!grout.length)gaps.push('Chưa có số liệu phụt vữa')
+ if(!h.rock.length)gaps.push('Chưa có phân đới theo hồ sơ')
+ const path=h.id.toLowerCase()
+ return `<section class="logbook block kt-live ${first?'k-original':''}" aria-label="Biểu đồ tổng hợp ${h.id}">
+ <div class="k-tool row"><div><h2>${photo?'Nõn khoan, độ thấm và phụt vữa':'Độ thấm và phụt vữa theo cao độ'}</h2><p>Chọn ${photo?'hiệp khoan':'khoảng sâu'} hoặc đoạn thí nghiệm để đối chiếu theo độ sâu.</p></div>
+ <form id="kLocate"><select aria-label="Tra theo"><option value="d">Độ sâu (m)</option><option value="z">Cao độ (mRL)</option></select><input type="text" inputmode="decimal" placeholder="0–${fmt(extent)} m" aria-label="Giá trị tra cứu" required><button class="btn primary">Tra cứu</button></form></div>
+ <div class="logscroll"><div class="k-grid ${photo?'':'k-nocore'}" style="--print-scale:${extent>45?.40:.55}">
  <div class="k-head">${headers.map(([a,b])=>'<div>'+a+'<small>'+b+'</small></div>').join('')}</div>
- <div class="k-body" style="height:${h.depth*scale}px">
- <div class="k-geo">${h.rock.map(([a,b,z],i)=>`<div style="${pos({a,b})}background:${i?'#cee5e7':'#f3d2ae'}">${z.split(', ').join('<br>')}</div>`).join('')}</div>
- <div class="k-runs">${runs.map(t=>`<button class="k-run" ${action(t)}><b>${id(t)}</b>${pair(t.a,t.b)}${pair(h.z-t.a,h.z-t.b)}<b class="k-zone" style="background:${({'CW?':'#eab284','CW–HW':'#f6d8a9','SW':'#bfe0d8','MW–SW':'#f3e2b3','SW–UW':'#c9e0ed'})[t.v]}">${t.v}</b>${strip(t)}</button>`).join('')}
- <button class="k-run k-empty" ${action(missing)}><b>—</b>${pair(missing.a,missing.b)}${pair(h.z-missing.a,h.z-missing.b)}<span>Chưa có ảnh nõn từ 25,20 đến 33,00 m<small>Chọn để xem kết quả thấm và phụt vữa</small></span></button></div>
- <div class="k-tests"><div class="k-gw"><b>Mực nước ngầm</b><small>Cao độ theo nguồn (mRL)</small>
- ${[[h.gw,'Tổng hợp'],[54.25,'Ép nước'],[53.55,'Đổ nước']].map(([z,s])=>`<span style="top:${(h.z-z)*scale}px">${fmt(z)} · ${s}</span>`).join('')}</div>
- ${tests.map(test).join('')}<div class="k-ref" style="top:${(h.z-52)*scale}px"><b>52 mRL · ${fmt(h.z-52)} m</b></div></div>
- <div class="k-grouts">${grout.map(injection).join('')}</div>
+ <div class="k-body" style="height:${extent*scale}px">
+ <div class="k-geo">${h.rock.map(([a,b,z])=>`<div style="${pos({a,b})}background:${geoColors[z.split(/[+,]/)[0]]||'#f1f5f7'}">${z.split(/, |\+/).join('<br>')}<small>${fmt(a)}<br>${fmt(b)} m</small></div>`).join('')||'<span class="k-na">—</span>'}</div>
+ <div class="k-runs">${runs.map(row).join('')}</div>
+ <div class="k-tests"><div class="k-gw"><b>Mực nước ngầm</b><small>${first?'Cao độ theo nguồn (mRL)':h.gw==null?'Chưa có số liệu':fmt(h.gw)+' mRL · Sâu '+fmt(h.z-h.gw)+' m'}</small>
+ ${levelsGW.map(([z,s])=>`<span style="top:${(h.z-z)*scale}px">${fmt(z)} · ${s}</span>`).join('')}</div>
+ ${tests.map(test).join('')}${!h.lu.length?'<div class="k-none" style="top:'+((h.water.at(-1)?.[1]||0)*scale+24)+'px">Chưa có kết quả ép nước</div>':''}
+ ${!first&&h.gw!=null?'<i class="k-level" style="top:'+((h.z-h.gw)*scale)+'px"></i>':''}
+ <div class="k-ref" style="top:${(h.z-52)*scale}px"><b>52 mRL · ${fmt(h.z-52)} m</b></div></div>
+ <div class="k-grouts">${grout.map(injection).join('')||'<div class="k-none">Chưa có số liệu phụt vữa</div>'}</div>
+ ${extent>h.depth?'<div class="k-limit" style="top:'+h.depth*scale+'px"><b>Đáy hố '+fmt(h.depth)+' m</b></div>':''}
  <div class="k-focus" hidden></div></div></div></div>
- <div class="logfoot"><div class="row"><b>Đới phong hóa</b><div class="links"><a href="kt1-1.html" class="link">Tra cứu ảnh nõn →</a><a class="link" href="assets/kt11.webp" download="KT1-1.webp">Tải biểu đồ gốc ↓</a></div></div>
- <p>Hồ sơ · IA1 mãnh liệt, IA2 mạnh, IB vừa, IIA nhẹ, IIB đá tươi.</p>
- <p>Ước tính từ ảnh · CW hoàn toàn, HW mạnh, MW vừa, SW nhẹ, UW đá tươi. Vị trí trên khay là gần đúng.</p>
- ${legend(['Thực tế không thấm','Thấm yếu','Thấm yếu','Thấm vừa','Thấm mạnh'].map((n,i)=>[colors[i],n+' · '+levels[i]+' LU']))}</div>
+ <div class="logfoot"><div class="row"><b>Đới phong hóa và mức độ thấm</b><div class="links">${photo?'<a href="'+path+'.html" class="link">Tra cứu ảnh nõn →</a>':''}${first?'<a class="link" href="assets/kt11.webp" download="KT1-1.webp">Tải biểu đồ gốc ↓</a>':''}</div></div>
+ <p>${gaps.length?gaps.join(' · ')+'.':''}</p>
+ ${h.rock.length?'<p>Hồ sơ · IA1 mãnh liệt, IA2 mạnh, IB vừa, IIA nhẹ, IIB đá tươi.</p>':''}
+ <p>${first?'Ước tính từ ảnh · CW hoàn toàn, HW mạnh, MW vừa, SW nhẹ, UW đá tươi. Vị trí trên khay là gần đúng.':photo?'Chưa gán mã đới từ ảnh. Vị trí trên khay là gần đúng.':journal?'Các đoạn khoan theo nhật ký Sông Đà.':'Khoảng tra cứu dùng để chọn độ sâu. Số đoạn thử và phụt tính theo phần giao với mỗi khoảng.'}</p>
+ ${grout.length?'<p>Vữa và xi măng được cộng theo đoạn phụt. Chọn đoạn để xem từng lần phụt.</p>':''}
+ ${legend([...['Thực tế không thấm','Thấm yếu','Thấm yếu','Thấm vừa','Thấm mạnh'].map((n,i)=>[colors[i],n+' · '+levels[i]+' LU']),...(h.lu.some(r=>r[2]===0)?[[colors[5],'0 LU ghi nhận']]:[]),...(h.water.some(r=>r[2]===null)?[['#111','Mất nước']]:[])])}</div>
  <dialog id="kDialog" aria-labelledby="kTitle"></dialog>
- <img class="k-print" src="assets/kt11.webp" alt="Bản in hồ sơ KT1-1"></section>`
+ ${first?'<img class="k-print" src="assets/kt11.webp" alt="Bản in hồ sơ KT1-1">':''}</section>`
 }
-function bindKT11(h){
+function bindProfile(h){
  const root=$('kLocate'),dlg=$('kDialog')
  if(!root?.querySelector)return
- const {runs,tests,grout,sections,missing,pieces,label,rl,value}=kt11Data(h)
+ const {runs,tests,grout,sections,first,photo:hasPhotos,journal,extent,pieces,label,rl,value}=profileData(h)
  const form=root,input=form.querySelector('input'),mode=form.querySelector('select')
  const panel=form.closest('.kt-live'),body=panel.querySelector('.k-body'),focus=body.querySelector('.k-focus')
  const get=key=>sections.find(t=>t.key===key)
@@ -83,43 +132,49 @@ function bindKT11(h){
   el.onpointerleave=el.onblur=()=>mark(null)
   el.onclick=()=>open(get(el.dataset.kt))
  }
- mode.onchange=()=>{input.value='';input.placeholder=mode.value==='z'?'26,55–59,55':'0–33 m';input.setCustomValidity('')}
+ mode.onchange=()=>{input.value='';input.placeholder=mode.value==='z'?range(h.z-extent,h.z)+' mRL':'0–'+fmt(extent)+' m';input.setCustomValidity('')}
  input.oninput=()=>input.setCustomValidity('')
  form.onsubmit=e=>{
   e.preventDefault()
   const raw=input.value.trim().replace(',','.'),num=Number(raw),z=mode.value==='z',d=+(z?h.z-num:num).toFixed(6)
-  if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)||!Number.isFinite(d)||d<0||d>h.depth){
-   input.setCustomValidity(z?'Nhập cao độ từ 26,55 đến 59,55 mRL.':'Nhập độ sâu từ 0 đến 33 m.')
+  if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)||!Number.isFinite(d)||d<0||d>extent){
+   input.setCustomValidity(z?'Nhập cao độ từ '+fmt(h.z-extent)+' đến '+fmt(h.z)+' mRL.':'Nhập độ sâu từ 0 đến '+fmt(extent)+' m.')
    input.reportValidity();return
   }
-  open(runs.find(t=>t.a<=d&&d<t.b)||missing,d)
+  open(runs.find(t=>t.a<=d&&d<t.b)||runs.at(-1),d)
  }
  const photo=t=>{
   const segments=pieces(t.a,t.b)
   return [...new Set(segments.map(p=>p.tray))].map(k=>{
    const marks=segments.filter(p=>p.tray===k).map(p=>`<i style="left:${100*p.x}%;width:${100*p.w}%;top:${100*p.y}%;height:${100*p.height}%"></i>`).join('')
-   return `<div class="k-photo"><button class="k-zoom" aria-pressed="false" aria-label="Phóng to khay ${k+1}"><img src="assets/kt1-1-${k+1}.webp" alt="Khay nõn ${k+1} · KT1-1">${marks}</button></div><p>Khay ${k+1} · Khung vàng đánh dấu gần đúng phần nõn của hiệp. Chọn ảnh để phóng to hoặc thu nhỏ.</p>`
+   return `<div class="k-photo"><button class="k-zoom" aria-pressed="false" aria-label="Phóng to khay ${k+1}"><img src="assets/${h.id.toLowerCase()}-${k+1}.webp" alt="Khay nõn ${k+1} · ${h.id}">${marks}</button></div><p>Khay ${k+1} · Khung vàng đánh dấu gần đúng phần nõn của hiệp. Chọn ảnh để phóng to hoặc thu nhỏ.</p>`
   }).join('')
  }
  function open(t,d=null){
   tip.hidden=true
-  const isRun=t.group==='r',isGap=t===missing,selected=d!==null
-  const overlaps=r=>selected?(r.a<=d&&(d<r.b||d===h.depth&&r.b===d)):(r.a<t.b&&r.b>t.a)
-  const group=sections.filter(r=>r.group===t.group),i=group.indexOf(t)
+  const isRow=runs.includes(t),isRun=t.group==='r',isGap=t.group==='missing',selected=d!==null
+  const overlaps=r=>selected?(r.a<=d&&(d<r.b||d===extent&&r.b===d)):(r.a<t.b&&r.b>t.a)
+  const group=isRow?runs:sections.filter(r=>r.group===t.group),i=group.indexOf(t)
   const go=(r,s)=>`<button ${r?'data-open="'+r.key+'"':'disabled'}>${s}</button>`
   const block=(title,records)=>{
    const entries=records.filter(r=>r!==t&&overlaps(r))
    if(!entries.length)return ''
    return '<div class="k-related"><h3>'+title+'</h3>'+entries.map(r=>`<button data-open="${r.key}"><span>${label(r)} · ${range(r.a,r.b)} m</span><b>${value(r)} ↗</b></button>`).join('')+'</div>'
   }
-  let desc=isRun?'Đới từ ảnh · '+t.v+'　'+t.more[0]:isGap?'Chưa có ảnh nõn cho khoảng này.':value(t)
+  let desc=isRun?(t.v?'Đới từ ảnh · '+t.v+'　':'')+t.more[0]:isGap?'Chưa có ảnh nõn cho khoảng này.':value(t)
+  if(!hasPhotos&&isRow)desc=(journal?'Ngày khoan '+t.v+' · '+fmt(t.b-t.a)+' m. ':'')+'Chưa có ảnh nõn cho hố này.'
   if(t.group==='l')desc+='　·　K ≈ '+exp(t.v*1.3e-5)+' cm/s　·　'+(t.v<3?'Dưới 3 LU':'Gấp '+fmt(t.v/3)+' lần ngưỡng 3 LU')
-  if(t.group==='w')desc+='　·　Q ổn định 2,19 lít/phút'
+  if(t.group==='w'&&first)desc+='　·　Q ổn định 2,19 lít/phút'
   if(t.group==='g'){
-   const [kg,p,mix]=t.more
-   desc+='　·　Xi măng '+fmt(kg)+' kg ('+fmt(kg/(t.b-t.a))+' kg/m)　·　'+(p==null?'Chưa ghi áp suất':fmt(p,1)+' bar')+'　·　W:C:B:A = '+mix
+   const [kg]=t.more
+   desc+='　·　Xi măng '+fmt(kg)+' kg ('+fmt(kg/(t.b-t.a))+' kg/m)'
+   const detail=h.grout.filter(r=>r[0]===t.a&&r[1]===t.b)
+   desc+=detail.map(([, ,l,x,p,mix],j)=>'<p style="margin-top:7px">'+(detail.length>1?'Lần '+(j+1)+' · '+fmt(l,1)+' lít · '+fmt(x)+' kg · ':'')+(p==null?'Chưa ghi áp suất':fmt(p,1)+' bar')+' · W:C:B:A = '+mix+'</p>').join('')
   }
-  dlg.innerHTML=`<div class="k-dtop"><div><h2 id="kTitle">KT1-1 · ${label(t)}</h2><p>${range(t.a,t.b)} m　/　${rl(t)}</p></div>
+  const rock=h.rock.filter(([a,b])=>overlaps({a,b})).map(([a,b,z])=>z+' ('+range(a,b)+' m)')
+  if(rock.length)desc+='<p>Đới theo hồ sơ · '+rock.join(' · ')+'</p>'
+  if((selected?d:t.b)>h.depth)desc+='<p>Đoạn ghi trong bảng vượt chiều sâu khoan '+fmt(h.depth)+' m. Cần đối chiếu hồ sơ.</p>'
+  dlg.innerHTML=`<div class="k-dtop"><div><h2 id="kTitle">${h.id} · ${label(t)}</h2><p>${range(t.a,t.b)} m　/　${rl(t)}</p></div>
   <button aria-label="Đóng" data-close>×</button></div>
   <div class="k-content">
   ${selected?'<div class="k-point">Vị trí tra cứu · '+fmt(d)+' m　/　'+fmt(h.z-d)+' mRL</div>':''}
@@ -128,9 +183,10 @@ function bindKT11(h){
   ${block('Thí nghiệm cùng khoảng sâu',tests)}
   ${!tests.some(overlaps)?'<p>Chưa có kết quả thí nghiệm thấm tại vị trí này.</p>':''}
   ${block('Phụt vữa cùng khoảng sâu',grout)}
-  ${!isRun?block('Nõn khoan cùng khoảng sâu',[...runs,missing]):''}
+  ${!grout.some(overlaps)?'<p>Chưa có số liệu phụt vữa tại vị trí này.</p>':''}
+  ${!isRow?block(hasPhotos?'Nõn khoan cùng khoảng sâu':journal?'Nhật ký khoan':'Khoảng tra cứu',runs):''}
   <p class="note">Giá trị thí nghiệm và khối lượng vữa tính cho cả đoạn ghi trên từng dòng.</p></div>
-  <div class="k-nav">${go(group[i-1],'← '+(isRun?'Hiệp':'Đoạn')+' trước')}<span>${i+1} / ${group.length}</span>${go(group[i+1],(isRun?'Hiệp':'Đoạn')+' sau →')}</div>`
+  <div class="k-nav">${go(group[i-1],'← '+(isRow&&hasPhotos?'Hiệp':'Đoạn')+' trước')}<span>${i+1} / ${group.length}</span>${go(group[i+1],(isRow&&hasPhotos?'Hiệp':'Đoạn')+' sau →')}</div>`
   if(typeof localFiles==='function')localFiles(dlg)
   if(!dlg.open)dlg.showModal()
   dlg.querySelector('[data-close]').focus({preventScroll:true})

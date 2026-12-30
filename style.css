@@ -195,3 +195,38 @@ footer.shell{border-top:1px solid var(--line);padding:17px 0 26px;color:var(--mu
  .overview-pin .card:nth-child(n){display:block;min-width:158px;flex:1;border:1px solid var(--line);border-radius:8px;scroll-snap-align:start}
  .overview-pin .card:nth-child(n) :is(h3,strong,.sub){text-align:left;margin:0}
 }
+
+.k-geo small{font-size:11px;line-height:1.35;margin-top:5px;font-weight:500;color:#375263}
+.k-geo .k-na,.k-none{display:block;position:absolute;width:100%;top:46px;color:#5e7183;font-size:13px;padding:0 8px}
+.k-geo,.k-grouts{background:#f1f5f7}
+.k-geo{border-right:1px solid #dbe4e9}
+.k-grouts{border-left:1px solid #dbe4e9}
+.k-nocore{--cols:6% 8% 9% 11% 1fr 24% 23%;min-width:920px}
+.k-nocore .k-tests{grid-column:6}.k-nocore .k-grouts{grid-column:7}
+.k-nocore .k-run{clip-path:inset(0 47% 0 0)}
+.k-interval{grid-column:5;gap:5px;color:#0c7069}
+.k-interval small{font-weight:400}
+.k-run:is(:hover,:focus-visible) .k-interval{background:#e2f5ef}
+.k-box.k-lane b,.k-box.k-lane small{font-size:11px}.k-box.k-lane strong{font-size:17px}
+.k-box.k-short>span{flex-direction:row;gap:5px;padding:0}
+.k-short small,.k-compact small,.k-compact .gauge,.k-compact b:last-child{display:none}
+.k-box.k-short b,.k-box.k-short strong{font-size:11px;white-space:nowrap}
+.k-box.k-compact>span{gap:3px}
+.k-box.k-compact strong{font-size:17px}
+.k-level,.k-limit{pointer-events:none;position:absolute;left:0;width:100%;border-top:2px solid #15879b}
+.k-limit{z-index:2;border-top:1px dashed #924519}
+.k-limit b{position:absolute;background:#fff5e6;right:47%;bottom:0;padding:2px 6px;font-size:11px;color:#924519}
+.kt-live:not(.k-original) .k-ref b{position:absolute;bottom:2px;right:4px;transform:none}
+@media screen and (max-width:640px){
+ .k-nocore{--cols:42px 54px 55px 62px 1fr 204px 190px;min-width:785px}
+ .k-nocore .k-run{clip-path:inset(0 394px 0 0)}
+ .k-nocore .k-interval small{font-size:11px}
+}
+@media print{
+ .kt-live:not(.k-original) .logscroll,.kt-live:not(.k-original) .logfoot{display:block}
+ .kt-live:not(.k-original) .k-grid{zoom:var(--print-scale)}
+ .kt-live:not(.k-original) .k-run{display:grid!important}
+ .kt-live:not(.k-original) .k-box{display:block!important}
+ .kt-live:not(.k-original) .logfoot{font-size:11px}
+ .kt-live .k-focus{display:none}
+}
