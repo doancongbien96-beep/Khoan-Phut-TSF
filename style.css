@@ -42,3 +42,40 @@ footer.shell{border-top:1px solid var(--line);padding:17px 0 26px;color:var(--mu
 @media print{header,footer,button,.bar,.tabs,.search,.btn,select,#tip{display:none!important}body{background:white;font-size:11px;print-color-adjust:exact}.shell{width:100%}.panel,.card{break-inside:avoid}.scroll,.imgbox{max-height:none;overflow:visible}.plot,.imgbox img,.imgbox.big img{min-width:0;width:100%}table{font-size:10px}td,th{padding:5px}.dual,.paired{display:block}.cards{gap:4px}.card{padding:7px}.ico{display:none}}
 @media(min-width:941px){.dual>.panel:first-child{display:flex;flex-direction:column}.dual .scroll{margin:auto 0}.dual>.panel:first-child .note{margin-top:auto}}
 @media(max-width:400px){.title .tabs{max-width:100%}.tabs a{padding:7px 9px}.bar .search{flex:1}.bar .search input{width:100%}}
+/* Inline borehole records */
+.logbook{background:#fff;border:1px solid #d6e2e8;border-radius:13px;overflow:hidden;break-before:auto}
+.logscroll{overflow-x:auto;overscroll-behavior-x:contain}
+.logsheet{display:block;width:100%;padding:0;border:none;border-radius:0;cursor:zoom-in}
+.logsheet.large{width:max(145%,1650px);cursor:zoom-out}
+.logsheet img{display:block;width:100%;height:auto}
+.logsheet:focus-visible{outline-offset:-4px}
+.loghead,.logtitle{background:#153347;color:white}
+.loghead{border-left:8px solid #20bfa6;padding:18px 23px}
+.loghead h2{font-size:clamp(17px,2vw,26px)}
+.loghead p,.logtitle small{color:#d1e2ea}
+.logfoot{padding:13px 20px;color:#4c6576;font-size:13px;border-top:1px solid var(--line)}
+.logfoot .legend{margin:0 0 8px}
+.logfoot p:empty{display:none}
+.trackgrid{position:relative;display:flex;align-items:stretch;background:white}
+.track{min-width:0}
+.logtitle{height:60px;display:grid;align-content:center;font-weight:650;text-align:center;border-right:1px solid #3d5566}
+.logtitle small{display:block;font-size:12px;font-weight:400}
+.trackbody{position:relative;height:var(--height);border-right:1px solid #d2dfe4;background:repeating-linear-gradient(to bottom,#f5f9fb 0,#f5f9fb calc(var(--step) - 1px),#dce7ec calc(var(--step) - 1px),#dce7ec var(--step),#fff var(--step),#fff calc(2 * var(--step) - 1px),#dce7ec calc(2 * var(--step) - 1px),#dce7ec calc(2 * var(--step)))}
+.depthtick,.geo,.run,.spanbox{position:absolute;width:100%;left:0;display:flex;align-items:center;font-size:13px}
+.depthtick{justify-content:space-around;transform:translateY(-50%);font-weight:600}
+.depthtick:first-child{transform:translateY(0);padding-top:4px}
+.depthtick.end{bottom:3px;transform:none}
+.geo,.spanbox{flex-direction:column;justify-content:center;line-height:1.35;text-align:center;gap:3px;border-bottom:1px solid #95aeb7}
+.geo strong{font-size:16px}.geo small{color:#354e5c}
+.spanbox{background:color-mix(in srgb,var(--s) 9%,white);border-top:1px solid #95aeb7;border-left:6px solid var(--s);padding:0 4px}
+.spanbox strong{font-size:1.41em;color:var(--s)}.spanbox small{font-size:.93em;color:#435d6c}
+.groutbox{background:color-mix(in srgb,var(--s) 5%,white);border-left:none;gap:1px}
+.gauge{height:5px;background:#dfe8eb;width:80%;margin:3px 0}.gauge i{display:block;height:100%;background:var(--s)}
+.watermark{position:absolute;left:0;width:100%;transform:translateY(-100%);color:#007d88;text-align:center;font-size:13px;font-weight:650;padding-bottom:4px;border-bottom:2px solid #07838b}
+.ref52{position:absolute;inset-inline:0;pointer-events:none;border-top:1.5px dashed #354f5db5;height:0}
+.ref52 span{position:absolute;transform:translateY(-50%);left:5px;background:white;border:1px solid #d6e2e8;padding:2px 5px;font-size:11px;font-weight:700;border-radius:4px}
+.run{padding:0 10px;gap:10px;border-bottom:1px solid #cddbe3}
+.run:hover{background:#d7f4ed}.run small{white-space:nowrap;min-width:80px}
+.strips{display:flex;flex:1;gap:1px;height:65%;max-height:37px}.strips span{overflow:hidden;position:relative}.strips img{position:absolute;max-width:none}
+@media(max-width:600px){.logfoot{padding:10px 13px;gap:6px;font-size:12px}.logsheet.large{width:1200px}.loghead{padding:12px}}
+@media print{.logscroll{overflow:visible}.logsheet,.logsheet.large{display:block!important;width:100%}.logsheet img{max-height:92vh;object-fit:contain}.logbook{break-before:page;break-after:page;border:0;border-radius:0}.logfoot.row{display:none}.logbook:has(.trackgrid){zoom:.58}}

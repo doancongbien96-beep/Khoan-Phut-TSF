@@ -137,10 +137,68 @@ function results(){
  (!org&&result==='compare'?'<section class="panel block"><h2>Đối chiếu với ngưỡng 3 LU</h2><div class="scroll tabular">'+table(['Hố','Độ sâu (m)','Cao độ (mRL)','Dài (m)','K (cm/s)','K / ngưỡng'],cmp)+'</div></section>':'')+
  (!org&&!isG?'<section class="panel block"><h2>Phân loại mức độ thấm</h2>'+legend([[colors[0],'Thực tế không thấm'],[colors[1],'Thấm yếu · 1 đến < 3 LU'],[colors[2],'Thấm yếu · 3 đến < 10 LU'],[colors[3],'Thấm vừa'],[colors[4],'Thấm mạnh']])+'<p class="note">Theo cách nhóm của biểu đồ dự án, tham chiếu Phụ lục D.2 TCVN 8477 và phép quy đổi trong TCVN 9149:2024.</p></section>':'')
 }
+// All tracks share a depth scale but retain their own interval boundaries.
+function boreholeLog(h){
+ const id=h.id,navy='#153347'
+ if(id==='KT1-1')return `<section class="logbook block" aria-label="Biểu đồ tổng hợp KT1-1">
+  <div class="logscroll"><button type="button" class="logsheet" aria-label="Phóng to biểu đồ KT1-1" aria-pressed="false">
+  <img src="assets/kt11.webp" fetchpriority="high" alt="KT1-1 · 18 hiệp khoan, ảnh nõn, đới phong hóa, mực nước ngầm, K, LU và phụt vữa theo cao độ"></button></div>
+  <div class="logfoot row"><span>Bấm vào biểu đồ để phóng to hoặc thu nhỏ.</span><div class="links"><a href="kt1-1.html" class="link">Tra cứu ảnh nõn →</a><a class="link" href="assets/kt11.webp" download="KT1-1.webp">Tải biểu đồ ↓</a></div></div></section>`
+ const gr=aggregates(h),core=id==='KT1-4',last=Math.max(h.depth||0,...[...h.lu,...h.water,...gr].map(r=>r[1]))
+ const scale=core?43:Math.max(25,Math.min(42,1210/last)),H=last*scale
+ const rl=(a,b)=>range(h.z-a,h.z-b)+' mRL',pos=(a,b)=>'top:'+(a*scale)+'px;height:'+((b-a)*scale)+'px;'
+ const col=(name,unit,v,w=1)=>`<div class="track" style="flex:${w}"><div class="logtitle">${name}<small>${unit}</small></div><div class="trackbody">${v}</div></div>`
+ let ticks='',pitch=last<16?2:5
+ for(let d=0;d<=last;d+=pitch)if(last-d>1&&Math.abs(d-(h.z-52))*scale>24)ticks+=`<div class="depthtick" style="top:${d*scale}px"><span>${fmt(d)}</span><span>${fmt(h.z-d)}</span></div>`
+ ticks+=`<div class="depthtick end"><span>${fmt(last)}</span><span>${fmt(h.z-last)}</span></div>`
+ let band=col('Sâu　 /　 Cao độ','m　　　　mRL',ticks,0.58)
+ const geoColors={IA1:'#f2cca2',IA2:'#f7dea9',IB:'#f3e7bf',IIA:'#c9e6df',IIB:'#c8dfe9'}
+ if(h.rock.length)band+=col('Đới','theo hồ sơ',h.rock.map(([a,b,s])=>`<div class="geo" style="${pos(a,b)}background:${geoColors[s.split(/[+,]/)[0]]||'#e8edef'}"><strong>${s.replaceAll('+',' · ')}</strong><small>${range(a,b)} m</small></div>`).join(''),.58)
+ if(core){
+  // Source offsets are the central 110 px of each original tray slot.
+  const limits=[0,2,3.5,5,7,8.5,10,11.5,13,14.4,16,17.5,19,20.5,22,23.5,25,26,27,28,29,30.3,31.8,33]
+  const offsets=[45,215,415,598,39,215,383,581,56,235,433,616,45,225,430,623,27,247,418,586,56,224,425,592,37,217,406,591,33,221,425,605,74]
+  const heights=[752,719,758,786,729,745,748,758,742]
+  let strips=''
+  for(let i=1;i<limits.length;i++){
+   let a=limits[i-1],b=limits[i],parts=''
+   for(let m=Math.floor(a);m<b;m++){
+    let k=Math.floor(m/4),x=Math.max(m,a)-m,w=Math.min(m+1,b)-m-x
+    parts+=`<span style="flex:${w}"><img src="assets/kt1-4-${k+1}.webp" alt="" style="width:${100/w}%;left:${-100*x/w}%;height:${100*heights[k]/110}%;top:${-100*offsets[m]/110}%"></span>`
+   }
+   strips+=`<a href="kt1-4.html" class="run" style="${pos(a,b)}" title="Hiệp ${i} · ${range(a,b)} m"><b>H${String(i).padStart(2,'0')}</b><small>${range(a,b)} m</small><div class="strips">${parts}</div></a>`
+  }
+  band+=col('Nõn khoan theo hiệp','Độ sâu tăng từ trái sang phải · Ảnh thu nhỏ',strips,2.05)
+ }
+ const water=h.water.map(([a,b,k])=>{
+  let value=k===null?'Mất nước':'K = '+exp(k),s=color(k===null?null:k/1.3e-5)
+  return `<div class="spanbox" style="${pos(a,b)}--s:${s}" title="${range(a,b)} m · ${rl(a,b)} · ${value}">${(b-a)*scale<55?'<b>'+range(a,b)+' m　·　'+value+'</b>':'<b>'+range(a,b)+' m</b><strong>'+value+'</strong><small>'+rl(a,b)+'</small>'}</div>`
+ }).join('')
+ const waterMark=h.gw!=null?`<div class="watermark" style="top:${(h.z-h.gw)*scale}px">Mực nước ngầm · ${fmt(h.gw)} mRL</div>`:''
+ band+=col('Đổ nước','K (cm/s)',waterMark+water)
+ if(h.lu.length)band+=col('Ép nước','LU · K quy đổi (cm/s)',h.lu.map(([a,b,v],i)=>{
+  let lane=id==='KP1-69'&&i<2?'left:'+(50*i)+'%;width:50%;font-size:11px;':''
+  return `<div class="spanbox" style="${pos(a,b)}${lane}--s:${color(v)}"><b>${range(a,b)} m</b><small>${rl(a,b)}</small><strong>${fmt(v)} LU</strong><b>${v<3?'Dưới 3 LU':'≥ 3 LU'}</b><small>K ≈ ${exp(v*1.3e-5)}</small></div>`
+ }).join(''),1.08)
+ if(gr.length){
+  const peak=Math.max(...gr.map(r=>r[2]))
+  band+=col('Phụt vữa','Lít · Xi măng (kg) · Áp suất (bar)',gr.map(([a,b,l,kg,p,mix])=>{
+   let tall=(b-a)*scale>=125,shade=l===peak?'#bd510e':'#00776a'
+   return `<div class="spanbox groutbox" style="${pos(a,b)}--s:${shade}"><b>${range(a,b)} m</b>${tall?'<small>'+rl(a,b)+'</small>':''}<strong>${fmt(l,1)} lít</strong><div class="gauge"><i style="width:${l*100/peak}%"></i></div><b>XM ${fmt(kg)} kg</b>${tall?'<small>'+fmt(kg/(b-a))+' kg/m · '+(p.length?p.map(x=>fmt(x,1)).join(' / ')+' bar':'—')+'</small>':''}${tall&&mix.length===1?'<small>'+mix[0]+'</small>':''}</div>`
+  }).join(''),1.15)
+ }
+ const meta=['Miệng hố '+fmt(h.z)+' mRL',h.depth?'Đáy hố '+fmt(h.z-h.depth)+' mRL':'Chưa xác nhận đáy hố',h.depth?'Sâu '+fmt(h.depth)+' m':'Dữ liệu đến '+fmt(last)+' m']
+ const ref=h.z-52
+ const tags=[['#12858e','Mực nước ngầm'],[navy,'Mốc 52 mRL']]
+ if(h.lu.length)tags.push(...['< 1 LU','1 đến < 3 LU','3 đến < 10 LU','10 đến 100 LU','> 100 LU'].map((s,i)=>[colors[i],s]))
+ const note=[!h.lu.length?'Chưa có kết quả ép nước.':'',!gr.length?'Chưa có số liệu phụt.':'',gr.length?'Các lần phụt cùng đoạn được cộng gộp.':'',core?'Vị trí ảnh trong hiệp là ước tính.':''].filter(Boolean).join(' ')
+ return `<section class="logbook block" aria-label="Biểu đồ tổng hợp ${id}"><div class="loghead"><h2>${id}　|　${core?'Nõn khoan và độ thấm':gr.length?'Độ thấm và phụt vữa':'Kết quả đổ nước'} theo cao độ</h2><p>${meta.join('　·　')}</p></div><div class="logscroll"><div class="trackgrid" style="--height:${H}px;min-width:${core?900:gr.length?990:550}px;--step:${scale*pitch}px">${band}<div class="ref52" style="top:${60+scale*ref}px"><span>52 mRL · ${fmt(ref)} m</span></div></div></div><div class="logfoot">${legend(tags)}<p>${note}</p></div></section>`
+}
+
 function detail(){
  let h=byId(selected),id=h.id,idx=holes.indexOf(h)
  let sel='<div class="bar"><select id="pick" aria-label="Chọn hố khoan">'+[1,2].map(a=>'<optgroup label="Bãi '+a+'">'+holes.filter(e=>e.area===a).map(e=>'<option '+(e.id===id?'selected':'')+'>'+e.id+'</option>').join('')+'</optgroup>').join('')+'</select><button data-id="'+holes[(idx+holes.length-1)%holes.length].id+'" aria-label="Hố trước">←</button><button data-id="'+holes[(idx+1)%holes.length].id+'" aria-label="Hố sau">→</button></div>'
- let log=pic(h)?'<section class="panel block"><div class="row"><div><h2>Ảnh nõn khoan</h2><p class="sub">'+(id==='KT1-1'?'7 khay · 18 hiệp · 0–25,20 m · Còn thiếu ảnh đến 33 m':'9 khay · 23 hiệp · 0–33,00 m')+'</p></div><div class="links">'+(id==='KT1-1'?'<a class="link" href="assets/kt11.webp" target="_blank">Biểu đồ tổng hợp ↗</a>':'')+'<a class="btn primary" href="'+id.toLowerCase()+'.html">Tra cứu ảnh nõn →</a></div></div><a href="'+id.toLowerCase()+'.html"><img class="heroPhoto" src="assets/'+id.toLowerCase()+'-4.webp" alt="Khay nõn thứ tư của '+id+'"></a></section>':''
+ let log=pic(h)?'<section class="panel block"><div class="row"><div><h2>Ảnh nõn khoan</h2><p class="sub">'+(id==='KT1-1'?'7 khay · 18 hiệp · 0–25,20 m · Còn thiếu ảnh đến 33 m':'9 khay · 23 hiệp · 0–33,00 m')+'</p></div><div class="links"><a class="btn primary" href="'+id.toLowerCase()+'.html">Tra cứu ảnh nõn →</a></div></div><a href="'+id.toLowerCase()+'.html"><img class="heroPhoto" src="assets/'+id.toLowerCase()+'-4.webp" alt="Khay nõn thứ tư của '+id+'"></a></section>':''
  const flags={'KP1-144':'Chiều sâu 57,50 m theo đoạn cuối. Ô tổng ghi 67,50 m, cần đối chiếu.','KP1-65':'Đoạn ép nước và phụt cuối đến 33,00 m, vượt chiều sâu khoan ghi nhận 32,20 m.','KP2-66':'Đoạn phụt cuối đến 33,00 m, vượt chiều sâu khoan ghi nhận 32,80 m.','KT1-1':'Mốc 27,30 m được dùng để nối hai đoạn LU cuối trên biểu đồ. Điểm đầu đoạn cuối trong bảng ghi 27,00 m.','KP1-69':'Hai đoạn ép nước 12–17 m và 14–19 m chồng lấn.','KT1-3':'Mực nước ngầm tạm lấy sâu 6,00 m theo bảng tính.','KT1-4':'Mực nước ngầm tạm lấy sâu 6,00 m theo bảng tính.'}
  let intro=flags[id]||''
  if(!h.depth)intro+=' Chưa xác nhận chiều sâu kết thúc hố. Độ sâu đổ nước cuối là '+fmt(h.water.at(-1)[1])+' m.'
@@ -149,7 +207,7 @@ function detail(){
  const xy=['Sâu (m)','Cao độ (mRL)']
  app.innerHTML=title('Hồ sơ '+id,sel)+'<div class="bar block">'+tag(h)+'<b>Bãi thử nghiệm '+h.area+'</b><a href="#tong-quan" class="link">Danh sách hố →</a><button class="link" onclick="window.print()">In hồ sơ</button></div>'+
  '<div class="cards">'+card('drill','Độ sâu',fmt(h.depth),'m','Miệng hố '+fmt(h.z)+' mRL')+card('drop','Mực nước ngầm',fmt(h.gw),'mRL',h.gw?'Sâu '+fmt(h.z-h.gw)+' m':'Chưa có số liệu')+card('results','LU lớn nhất',fmt(maxLU(h)),'LU',h.lu.length?h.lu.filter(r=>r[2]<3).length+'/'+h.lu.length+' đoạn dưới 3 LU':'Chưa có số liệu ép nước')+card('cube','Vữa hấp thụ',fmt(mass(h,2),1),'lít',h.grout.length?fmt(mass(h,3))+' kg xi măng':'Chưa có số liệu phụt')+'</div>'+
- (intro?'<div class="notice">'+intro+'</div>':'')+log+
+ boreholeLog(h)+(intro?'<div class="notice">'+intro+'</div>':'')+log+
  panel('Đổ nước cột nước không đổi','K đo theo đoạn · Ngưỡng đối chiếu 3,90 × 10⁻⁵ cm/s',[...xy,'Chiều dài (m)','K (cm/s)','K / ngưỡng'],h.water.map(([a,b,v])=>tr([...levels(a,b),fmt(b-a),'<span class="key">'+dot(color(v==null?null:v/1.3e-5))+exp(v)+'</span>',v==null?'—':fmt(v/3.9e-5)+'×'])))+
  panel('Ép nước','Giá trị đo và K quy đổi gần đúng',[...xy,'LU','K quy đổi (cm/s)','So với 3 LU'],h.lu.map(([a,b,v])=>tr([...levels(a,b),'<span class="key">'+dot(color(v))+fmt(v)+'</span>',exp(v*1.3e-5),v<3?'Dưới ngưỡng':'Từ ngưỡng trở lên'])))+
  panel('Phụt vữa','Từng lần phụt · Cấp phối W:C:B:A · 19/12/2026',[...xy,'Vữa (lít)','Xi măng (kg)','kg/m','Áp suất (bar)','Cấp phối'],h.grout.map(([a,b,v,w,p,m])=>tr([...levels(a,b),fmt(v,1),fmt(w),fmt(w/(b-a)),fmt(p,1),m])))+
@@ -168,6 +226,17 @@ function route(){
  document.title=(r==='ho'?selected:r==='ket-qua'?'Kết quả':'Tổng quan')+' · Khoan phụt TSF'
 }
 app.addEventListener('click',e=>{
+ let sheet=e.target.closest('.logsheet')
+ if(sheet){
+  let box=sheet.parentElement,old=sheet.getBoundingClientRect()
+  let x=e.detail?(e.clientX-old.left)/old.width:.5,y=e.detail?(e.clientY-old.top)/old.height:0
+  let big=sheet.classList.toggle('large')
+  sheet.setAttribute('aria-pressed',String(big))
+  sheet.setAttribute('aria-label',big?'Thu nhỏ biểu đồ KT1-1':'Phóng to biểu đồ KT1-1')
+  box.scrollLeft=Math.max(0,sheet.offsetWidth*x-box.clientWidth/2)
+  if(e.detail)window.scrollBy(0,sheet.getBoundingClientRect().top+y*sheet.offsetHeight-e.clientY)
+  return
+ }
  let el=e.target.closest('[data-area],[data-id],[data-info],[data-view]')
  if(!el)return
  let d=el.dataset
