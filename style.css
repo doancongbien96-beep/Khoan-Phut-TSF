@@ -348,3 +348,34 @@ footer.shell{border-top:1px solid var(--line);padding:17px 0 26px;color:var(--mu
  .developer-credit{white-space:normal;text-align:right;max-width:110px}
  .developer-credit strong{white-space:nowrap}
 }
+
+/* Core photos use their own intervals, independent of test and injection limits. */
+.photo-source{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding:0 24px 16px;font-size:14px}
+.photo-source span{color:#984607}
+.k-run{grid-template-rows:minmax(0,1fr)}
+.k-run .tray-thumb{grid-column:5;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;padding:5px 9px;overflow:hidden}
+.tray-thumb img{display:block;min-width:0;width:100%;height:100%;object-fit:contain}
+.k-run:is(:hover,:focus-visible) .tray-thumb{background:#d8f2eb}
+.k-run.k-tiny{overflow:visible;clip-path:none;pointer-events:none;z-index:5}
+.k-run.k-tiny span{grid-column:5;align-self:end;justify-self:center;pointer-events:auto;background:#fff3d8;border:1px solid #d8ad67;color:#7f3d00;padding:6px 12px;border-radius:5px;font-size:12px}
+.tray-picker,.tray-figure figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tray-picker{justify-content:center;padding:18px 0;border-bottom:1px solid var(--line,#ddd)}
+.tray-picker .btn{text-decoration:none}
+.tray-picker button:disabled{opacity:.5;cursor:default}
+.tray-figure{margin:16px 0}
+.tray-figure figcaption{margin:0 0 10px;font-size:14px}
+.tray-figure .k-photo{max-height:68vh}
+.tray-figure .k-zoom,#kDialog .tray-figure .k-zoom{display:block;padding:0;border:0;border-radius:0;width:100%;background:#132f3f;cursor:zoom-in}
+.tray-figure .k-zoom:not(.is-big) img{max-height:65vh;object-fit:contain}
+.tray-figure .k-zoom.is-big,#kDialog .tray-figure .k-zoom.is-big{cursor:zoom-out;width:max(155%,1300px)}
+#coreLocate input{max-width:144px}
+@media(max-width:650px){
+ .photo-source{padding-inline:14px}
+ .tray-picker select{order:-1;width:100%}
+ .tray-picker{justify-content:space-between}
+ #coreLocate{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:6px}
+ #coreLocate>*{min-width:0;max-width:100%;width:100%}
+ #coreLocate button{grid-column:span 2}
+ .core-gallery .row{display:grid;grid-template-columns:100%}
+}
+@media print{.core-preview,.tray-picker,#coreLocate,.tray-figure a{display:none!important}.k-run .tray-thumb img{display:block!important}}

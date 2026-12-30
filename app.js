@@ -17,7 +17,7 @@ for(let i of ['home','results','detail','sourceBtn'])$(i).insertAdjacentHTML('af
 const fmt=(v,d=2)=>v==null?'—':v.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
 const exp=v=>v===null?'Mất nước':v===0?'0':v.toExponential(3).replace('.',',').replace(/e-(\d+)/,(_,e)=>' × 10⁻'+[...e].map(i=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[i]).join(''));
 const isKT=h=>h.id.startsWith('KT'),byId=n=>holes.find(h=>h.id===n),sum=(a,f)=>a.reduce((p,h)=>p+f(h),0),mass=(h,i)=>h.grout.length?sum(h.grout,r=>r[i]):null;
-const pic=h=>['KT1-1','KT1-4'].includes(h.id),range=(a,b)=>fmt(a)+'–'+fmt(b),tag=h=>'<span class="pill '+(isKT(h)?'kt">Kiểm tra':'">Khoan phụt')+'</span>';
+const pic=h=>!!corePhotos[h.id]?.length,range=(a,b)=>fmt(a)+'–'+fmt(b),tag=h=>'<span class="pill '+(isKT(h)?'kt">Kiểm tra':'">Khoan phụt')+'</span>';
 const maxLU=h=>h.lu.length?Math.max(...h.lu.map(t=>t[2])):null;
 const dot=c=>'<i class="dot" style="--c:'+c+'"></i>',colors=['#84512b','#23844f','#d5aa00','#ce570d','#c22840','#63758b'],levels=['< 1','1 đến < 3','3 đến < 10','10 đến 100','> 100','0 LU ghi nhận'],color=x=>x===null?'#111':colors[x===0?5:x<1?0:x<3?1:x<10?2:x<=100?3:4];
 let area=0,metric='rl',kind='',query='',selected='KT1-1',result='tham',view='interactive';
@@ -227,12 +227,18 @@ const locations={
   }
  },
  "KT1-4": {
-  "e": 570695.0189,
-  "n": 2394084.1295,
-  "lat": 21.64109308,
-  "lng": 105.68486395,
-  "source": "Đổ nước · Thí nghiệm đổ nước Bai thi nghiệm 1(2).xls · KT1-4 7.5-11.5 · K5 (Đông), K4 (Bắc)",
-  "kind": "test"
+  "e": 570698.6344,
+  "n": 2394082.403,
+  "lat": 21.64107734,
+  "lng": 105.6848988,
+  "source": "Tọa độ cập nhật ngày 30/12/2026 · X (Đông), Y (Bắc)",
+  "kind": "manual",
+  "comparison": {
+   "e": 570695.0189,
+   "n": 2394084.1295,
+   "dist": 4.006574908727669,
+   "label": "Phiếu đổ nước KT1-4 · K5, K4"
+  }
  },
  "KP1-69": {
   "e": 570694.1105,
@@ -398,6 +404,8 @@ const pinPair=p=>p.lat.toFixed(8)+','+p.lng.toFixed(8)
 const pinUrl=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(pinPair(p))
 const mapFrame=p=>'https://www.google.com/maps?hl=vi&q='+encodeURIComponent(pinPair(p))+'&z=19&t=k&output=embed'
 const mapNotes={
+ 'KT1-4':'Tọa độ mới cách KT1-3 khoảng 0,007 m. Cần kiểm tra lại hai mốc tại hiện trường.',
+ 'KT1-3':'Giữ theo phiếu đổ nước. Tọa độ cách KT1-4 khoảng 0,007 m.',
  'KT1-1':'Dùng phiếu đổ nước. Phiếu ép nước ghi E 570.703,148 m, N 2.394.080,254 m, cách 4,01 m.',
  'KT1-2':'Dùng phiếu đổ nước. Phiếu ép nước ghi E 570.699,548 m, N 2.394.081,976 m, cách 4,02 m.',
  'KP1-68':'Cả 5 phiếu ép nước trùng tọa độ. Phiếu đổ nước cùng tọa độ nhưng ô D6 ghi KP2-67.',
@@ -407,7 +415,7 @@ const mapNotes={
 }
 const pinKind=h=>locations[h.id].kind
 let pinFilter='all'
-const mapRows=rows=>rows.filter(h=>pinFilter==='all'||pinKind(h)===pinFilter||(pinFilter==='matched'&&pinKind(h)!=='summary'))
+const mapRows=rows=>rows.filter(h=>pinFilter==='all'||pinKind(h)===pinFilter||(pinFilter==='matched'&&['test','qgis'].includes(pinKind(h))))
 function pinComparison(p){
  const c=p.comparison
  if(!c)return ''
@@ -416,8 +424,8 @@ function pinComparison(p){
 }
 // Only the text callouts are manually positioned. Points use a uniform scale in metres.
 const callouts={
- 'KP1-69':[49,69],'KP2-69':[138,68],'KT1-4':[49,173],'KP1-68':[104,252],
- 'KT1-3':[165,292],'KT1-2':[55,212],'KP2-68':[220,91],'KP1-67':[287,305],
+ 'KP1-69':[49,69],'KP2-69':[138,68],'KT1-4':[49,208],'KP1-68':[104,252],
+ 'KT1-3':[165,292],'KT1-2':[49,163],'KP2-68':[220,91],'KP1-67':[287,305],
  'KT1-1':[225,250],'KP2-67':[305,121],'KP1-66':[389,332],'KP2-66':[399,178],'KP1-65':[428,233],
  'KP1-147':[51,67],'KP2-147':[228,60],'KP2-146':[228,112],'KP1-146':[51,135],
  'KT2-2':[51,171],'KP2-145':[228,174],'KP1-145':[51,211],'KT2-1':[51,244],
@@ -453,24 +461,25 @@ function mapDetails(h){
  ${p.comparison?'<p class="pin-source">'+pinComparison(p)+'</p>':''}`
 }
 function mapPanel(all){
- if(pinFilter==='qgis'&&!all.some(h=>pinKind(h)==='qgis'))pinFilter='all'
+ if(!mapRows(all).length)pinFilter='all'
  const rows=mapRows(all),ns=k=>rows.filter(h=>pinKind(h)===k).length
- const counts=[[ns('test'),'phiếu thí nghiệm'],[ns('qgis'),'từ Bãi 2 (1).csv'],[ns('summary'),'Excel tổng hợp (tạm)']].filter(([n])=>n).map(([n,label])=>n+' '+label).join(' · ')
+ const counts=[[ns('manual'),'tọa độ cập nhật'],[ns('test'),'phiếu thí nghiệm'],[ns('qgis'),'từ Bãi 2 (1).csv'],[ns('summary'),'Excel tổng hợp (tạm)']].filter(([n])=>n).map(([n,label])=>n+' '+label).join(' · ')
  const h=rows.find(h=>h.id===mapChoice)||rows[0];mapChoice=h.id
  const sites=[...new Set(rows.map(h=>h.area))]
  return `<section class="panel block collar-map" aria-label="Bản đồ vị trí hố khoan">
  <div class="row"><div><h2>Vị trí hố khoan</h2><p class="sub">${scope()} · ${rows.length}/${all.length} hố · ${counts}</p></div>
- <div class="bar">${all.some(h=>pinKind(h)!=='test')?`<select id="pinExtra" aria-label="Lọc nguồn tọa độ">${[['all','Tất cả nguồn'],['matched','Phiếu + CSV'],['qgis','Chỉ CSV Bãi 2'],['test','Chỉ phiếu thí nghiệm']].map(([k,l])=>'<option value="'+k+'" '+(pinFilter===k?'selected':'')+'>'+l+'</option>').join('')}</select>`:''}<select id="pinSelect" aria-label="Chọn hố trên bản đồ">${sites.map(b=>'<optgroup label="Bãi '+b+'">'+rows.filter(t=>t.area===b).map(t=>'<option '+(t.id===h.id?'selected':'')+'>'+t.id+'</option>').join('')+'</optgroup>').join('')}</select>
+ <div class="bar">${all.some(h=>pinKind(h)!=='test')?`<select id="pinExtra" aria-label="Lọc nguồn tọa độ">${[['all','Tất cả nguồn'],['matched','Phiếu + CSV'],['qgis','Chỉ CSV Bãi 2'],['test','Chỉ phiếu thí nghiệm'],['manual','Tọa độ cập nhật']].filter(([k])=>k==='all'||k==='matched'||all.some(row=>pinKind(row)===k)).map(([k,l])=>'<option value="'+k+'" '+(pinFilter===k?'selected':'')+'>'+l+'</option>').join('')}</select>`:''}<select id="pinSelect" aria-label="Chọn hố trên bản đồ">${sites.map(b=>'<optgroup label="Bãi '+b+'">'+rows.filter(t=>t.area===b).map(t=>'<option '+(t.id===h.id?'selected':'')+'>'+t.id+'</option>').join('')+'</optgroup>').join('')}</select>
  <button class="mini" id="exportPins" title="Dùng với Google Earth hoặc Google My Maps">${icon('save')}Tải KML (${rows.length} hố)</button></div></div>
  <div class="map-layout"><div class="pin-plans ${sites.length===1?'one-plan':''}">${sites.map(b=>sitePlan(rows,b)).join('')}</div>
  <div class="satellite"><iframe id="gmap" title="Google Maps · ${h.id}" src="${mapFrame(locations[h.id])}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></div>
  <div class="map-guide">${legend([['#0d8378','Khoan phụt'],['#dd8429','Kiểm tra'],['#143346','Hố đang chọn']])}<small>Google Maps · <b id="pinCaption">${h.id}</b> · Cần kết nối mạng</small></div>
  ${ns('qgis')?`<p class="pin-missing">Nhãn xanh nhạt dùng tọa độ từ Bãi 2 (1).csv.${ns('summary')?' KP2-147 có nhãn nét đứt, tạm dùng Excel tổng hợp vì CSV thiếu mã này.':''}</p>`:''}
+ ${ns('manual')&&rows.some(h=>h.id==='KT1-3')?'<p class="pin-missing">KT1-3 và KT1-4 cách nhau khoảng 7 mm theo tọa độ hiện có. Chọn từng nhãn để xem riêng hai hố.</p>':''}
  <div id="pinInfo" aria-live="polite">${mapDetails(h)}</div>
  <p class="pin-source"><span><strong>Theo tim tuyến COT · VN-2000, múi 3°, trục 105°.</strong> Ghim chỉ dùng để tra cứu. Cần kiểm tra mốc trắc địa trước khi định vị tại hiện trường.</span></p>
  <details class="note"><summary>Nguồn tọa độ và lưu ý khi sử dụng</summary><p>Sơ đồ từng bãi có thước tỷ lệ riêng. Chọn một hố để đổi ghim Google Maps. Nhập tệp KML vào Google Earth hoặc Google My Maps để xem tất cả các điểm đã lọc.</p>
  <p>VN-2000, múi 3°, kinh tuyến trục 105°, k₀ = 0,9999 (EPSG:5897). Chuyển sang WGS 84 bằng PROJ, phép chuyển EPSG:6960. Cả 32 đỉnh của hai tuyến trong bản vẽ DXF khớp với tệp KML tim tuyến COT ngày 26/09/2026 khi dùng hệ này. Báo cáo khảo sát ghi múi 6° cho các điểm lộ địa chất. Áp dụng múi 6° cho bảng hố khoan làm ghim lệch khoảng 719 m so với tim tuyến.</p>
- <p>Bãi 1 và hai hố KT2-1, KT2-2 dùng phiếu đổ nước, riêng KP1-68 dùng phiếu ép nước. KT1-1 và KT1-2 chênh khoảng 4 m giữa hai loại phiếu.</p>
+ <p>KT1-4 dùng tọa độ cập nhật ngày 30/12/2026. KP1-68 dùng phiếu ép nước. Các hố còn lại ở Bãi 1 và hai hố KT2-1, KT2-2 dùng phiếu đổ nước. KT1-1 và KT1-2 chênh khoảng 4 m giữa hai loại phiếu.</p>
  <p>Bãi 2 ưu tiên Bãi 2 (1).csv cho 8 hố trùng mã sau khi chuẩn hóa KP-1- thành KP1-. Tọa độ KP1-143 và KP1-147 lần lượt cách vị trí trên phiếu đổ nước 4,17 m và 2,59 m. Các giá trị thí nghiệm và phụt vữa vẫn theo mã hố trong hồ sơ.</p>
  <p>KP2-147 tạm dùng tọa độ từ bảng tổng hợp ngày 19/12.</p><p>Độ lệch là khoảng cách phẳng giữa hai nguồn tọa độ. Tệp KML chỉ gồm các hố đang hiển thị.</p></details></section>`
 }
@@ -539,10 +548,10 @@ const filtered=()=>current().filter(h=>h.id.startsWith(kind)&&h.id.replace('-','
 const link=h=>'<a class="link" href="#ho/'+h.id+'">'+h.id+'</a>';
 function list(){
  let a=filtered();$('count').textContent=' · '+a.length+'/'+current().length+' hố'
- $('list').innerHTML=a.length?table(['Mã hố','Khu vực','Loại hố','Sâu (m)','Miệng (mRL)','Nước ngầm (mRL)','LU lớn nhất','Vữa (lít)','Xi măng (kg)','Hồ sơ'],a.map(h=>tr([link(h),'Bãi '+h.area,tag(h),fmt(h.depth),fmt(h.z),fmt(h.gw),fmt(maxLU(h)),fmt(mass(h,2),1),fmt(mass(h,3)),pic(h)?'<span class="pill">Ảnh nõn ↗</span>':'Xem →'],h.id))):'<p style="padding:24px">Không tìm thấy hố phù hợp. Hãy đổi mã hố hoặc bộ lọc.</p>'
+ $('list').innerHTML=a.length?table(['Mã hố','Khu vực','Loại hố','Sâu (m)','Miệng (mRL)','Nước ngầm (mRL)','LU lớn nhất','Vữa (lít)','Xi măng (kg)','Hồ sơ'],a.map(h=>tr([link(h),'Bãi '+h.area,tag(h),fmt(h.depth),fmt(h.z),fmt(h.gw),fmt(maxLU(h)),fmt(mass(h,2),1),fmt(mass(h,3)),pic(h)?'<span class="pill">'+corePhotos[h.id].length+' ảnh ↗</span>':'Xem →'],h.id))):'<p style="padding:24px">Không tìm thấy hố phù hợp. Hãy đổi mã hố hoặc bộ lọc.</p>'
 }
 function csv(){
- const rows=[['Hố','Bãi','Loại','Sâu (m)','Miệng (mRL)','Nước ngầm (mRL)','LU max','Vữa (lít)','Xi măng (kg)'],...filtered().map(h=>[h.id,h.area,isKT(h)?'Kiểm tra':'Khoan phụt',h.depth,h.z,h.gw,maxLU(h),mass(h,2),mass(h,3)])]
+ const rows=[['Hố','Bãi','Loại','Sâu (m)','Miệng (mRL)','Nước ngầm (mRL)','LU max','Vữa (lít)','Xi măng (kg)','X (Đông, m)','Y (Bắc, m)'],...filtered().map(h=>[h.id,h.area,isKT(h)?'Kiểm tra':'Khoan phụt',h.depth,h.z,h.gw,maxLU(h),mass(h,2),mass(h,3),locations[h.id].e,locations[h.id].n])]
  const s=rows.map(r=>r.map(x=>typeof x==='number'?String(+x.toFixed(4)).replace('.',','):x??'').join(';')).join('\r\n')
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+s],{type:'text/csv;charset=utf-8'}));a.download='COT-ho-khoan.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 }
@@ -658,14 +667,14 @@ function results(){
 function detail(){
  let h=byId(selected),id=h.id,idx=holes.indexOf(h)
  let sel='<div class="bar"><select id="pick" aria-label="Chọn hố khoan">'+[1,2].map(a=>'<optgroup label="Bãi '+a+'">'+holes.filter(e=>e.area===a).map(e=>'<option '+(e.id===id?'selected':'')+'>'+e.id+'</option>').join('')+'</optgroup>').join('')+'</select><button data-id="'+holes[(idx+holes.length-1)%holes.length].id+'" aria-label="Hố trước">←</button><button data-id="'+holes[(idx+1)%holes.length].id+'" aria-label="Hố sau">→</button></div>'
- let log=pic(h)?'<section class="panel block"><div class="row"><div><h2>Ảnh nõn khoan</h2><p class="sub">'+(id==='KT1-1'?'7 khay · 18 hiệp · 0–25,20 m · Còn thiếu ảnh đến 33 m':'9 khay · 23 hiệp · 0–33,00 m')+'</p></div><div class="links"><a class="btn primary" href="'+id.toLowerCase()+'.html">Tra cứu ảnh nõn →</a></div></div><a href="'+id.toLowerCase()+'.html"><img class="heroPhoto" src="assets/'+id.toLowerCase()+'-4.webp" alt="Khay nõn thứ tư của '+id+'"></a></section>':''
+ let log=pic(h)?corePanel(h):''
  const flags={'KP1-144':'Chiều sâu 57,50 m theo đoạn cuối. Ô tổng ghi 67,50 m, cần đối chiếu.','KP1-65':'Đoạn ép nước và phụt cuối đến 33,00 m, vượt chiều sâu khoan ghi nhận 32,20 m.','KP2-66':'Đoạn phụt cuối đến 33,00 m, vượt chiều sâu khoan ghi nhận 32,80 m.','KT1-1':'Mốc 27,30 m được dùng để nối hai đoạn LU cuối trên biểu đồ. Điểm đầu đoạn cuối trong bảng ghi 27,00 m.','KP1-69':'Hai đoạn ép nước 12–17 m và 14–19 m chồng lấn.','KT1-3':'Mực nước ngầm tạm lấy sâu 6,00 m theo bảng tính.','KT1-4':'Mực nước ngầm tạm lấy sâu 6,00 m theo bảng tính.'}
  let intro=flags[id]||''
  if(!h.depth)intro+=' Chưa xác nhận chiều sâu kết thúc hố. Độ sâu đổ nước cuối là '+fmt(h.water.at(-1)[1])+' m.'
  function panel(t,desc,cols,rows){return '<section class="panel block"><h2>'+t+'</h2><p class="sub">'+desc+'</p>'+(rows.length?'<div class="scroll tabular">'+table(cols,rows)+'</div>':'<p class="note">Chưa có số liệu trong hồ sơ hiện tại.</p>')+'</section>'}
  let levels=(a,b)=>[range(a,b),range(h.z-a,h.z-b)]
  const xy=['Sâu (m)','Cao độ (mRL)']
- app.innerHTML=title('Hồ sơ '+id,sel)+'<div class="bar block">'+tag(h)+'<b>Bãi thử nghiệm '+h.area+'</b><a href="#tong-quan" class="link">Danh sách hố →</a><button class="link" onclick="window.print()">In hồ sơ</button></div>'+
+ app.innerHTML=title('Hồ sơ '+id,sel)+'<div class="bar block">'+tag(h)+'<b>Bãi thử nghiệm '+h.area+'</b><a href="#tong-quan" class="link">Danh sách hố →</a>'+(pic(h)?'<a class="link" href="#anh/'+id+'">Ảnh nõn ('+corePhotos[id].length+') →</a>':'')+'<button class="link" onclick="window.print()">In hồ sơ</button></div>'+
  '<div class="cards">'+card('drill','Độ sâu',fmt(h.depth),'m','Miệng hố '+fmt(h.z)+' mRL')+card('drop','Mực nước ngầm',fmt(h.gw),'mRL',h.gw?'Sâu '+fmt(h.z-h.gw)+' m':'Chưa có số liệu')+card('results','LU lớn nhất',fmt(maxLU(h)),'LU',h.lu.length?h.lu.filter(r=>r[2]<3).length+'/'+h.lu.length+' đoạn dưới 3 LU':'Chưa có số liệu ép nước')+card('cube','Vữa hấp thụ',fmt(mass(h,2),1),'lít',h.grout.length?fmt(mass(h,3))+' kg xi măng':'Chưa có số liệu phụt')+'</div>'+
  profileLog(h)+(intro?'<div class="notice">'+intro+'</div>':'')+log+
  (h.drillRuns?panel('Chiều dài khoan kiểm tra','Nhật ký Sông Đà đến 29/12/2026 · Tổng '+fmt(h.depth)+' m',['Ngày khoan',...xy,'Chiều dài đoạn (m)'],h.drillRuns.map(([day,a,b])=>tr([day+'/2026',...levels(a,b),fmt(b-a)]))):'')+
@@ -678,14 +687,15 @@ function detail(){
  $('pick').onchange=e=>location.hash='ho/'+e.target.value
 }
 function route(){
- let [r,k]=location.hash.slice(1).split('/')
- let active=r==='ho'?'detail':r==='ket-qua'?'results':'home'
+ let [r,k,no]=location.hash.slice(1).split('/')
+ let active=r==='ho'||r==='anh'?'detail':r==='ket-qua'?'results':'home'
  for(let i of ['home','results','detail'])$(i).classList.toggle('active',i===active)
  tip.hidden=true
- if(r==='ho'){if(byId(k))selected=k;detail()}
+ if(r==='anh'&&byId(k)&&pic(byId(k))){selected=k;coreGallery(byId(k),no)}
+ else if(r==='ho'){if(byId(k))selected=k;detail()}
  else if(r==='ket-qua'){result=['compare','tham','lu','phut'].includes(k)?k:'tham';results()}
  else home()
- document.title=(r==='ho'?selected:r==='ket-qua'?'Kết quả':'Tổng quan')+' · Khoan phụt TSF'
+ document.title=(r==='anh'?'Ảnh nõn · '+selected:r==='ho'?selected:r==='ket-qua'?'Kết quả':'Tổng quan')+' · Khoan phụt TSF'
 }
 app.addEventListener('click',e=>{
  let el=e.target.closest('[data-area],[data-id],[data-info],[data-view]')

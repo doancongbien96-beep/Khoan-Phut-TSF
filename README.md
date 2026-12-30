@@ -7,7 +7,7 @@ Website tĩnh tiếng Việt. Mở index.html trực tiếp hoặc xuất bản 
 ## Phạm vi
 
 - 24 hố tại hai bãi theo danh mục thí nghiệm 29/12/2026. Số liệu phụt ngày 19/12/2026 có 20 hố.
-- Ảnh KT1-1 đến khoảng 25,20 m, KT1-4 đến 33 m. Các hố khác chưa có ảnh trong phiên bản này.
+- 280 ảnh nõn tại 24 hố. Mục `#anh/KT1-1` cho phép chọn hố và tra cứu ảnh theo độ sâu hoặc cao độ. Danh mục `cores.js` có 274 khoảng theo tên tệp, 4 ảnh có khoảng chồng lấn và 2 ảnh cận cảnh. Tên ảnh cuối của KP1-65, KP1-67, KP1-69 và KP2-66 khác với chiều sâu trong hồ sơ. Ảnh không thay đổi số liệu khoan.
 - Xem mục Nguồn dữ liệu để đối chiếu chiều dài khoan, các mốc hiệu chỉnh và phạm vi áp dụng. Không dùng số liệu chưa đối chiếu để chốt khối lượng.
 
 ## Cập nhật
