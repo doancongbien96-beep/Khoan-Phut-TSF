@@ -104,7 +104,6 @@ const overviewSize = typeof ResizeObserver === 'undefined' ? null : new ResizeOb
 // Collar locations. Easting, Northing in VN-2000 / TM-3 zone 482 (EPSG:5897), checked against 32 matching DXF/KML vertices.
 // WGS 84 values precomputed offline with PROJ, EPSG operation 6960.
 const locations={
- "KP2-143": {"e": 570621.75, "n": 2394346.482, "lat": 21.64346547, "lng": 105.68416731, "source": "Bãi 2 (1).csv · Dòng 4 · X (Đông), Y (Bắc) · Trùng CSV QGIS 27/11, dòng 319", "kind": "qgis"},
  "KP1-65": {
   "e": 570708.5516,
   "n": 2394077.6713,
@@ -399,7 +398,6 @@ const pinPair=p=>p.lat.toFixed(8)+','+p.lng.toFixed(8)
 const pinUrl=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(pinPair(p))
 const mapFrame=p=>'https://www.google.com/maps?hl=vi&q='+encodeURIComponent(pinPair(p))+'&z=19&t=k&output=embed'
 const mapNotes={
- 'KP2-143':'Chỉ có tọa độ. Chưa có hồ sơ thi công cho mã này nên chưa tính vào khối lượng.',
  'KT1-1':'Dùng phiếu đổ nước. Phiếu ép nước ghi E 570.703,148 m, N 2.394.080,254 m, cách 4,01 m.',
  'KT1-2':'Dùng phiếu đổ nước. Phiếu ép nước ghi E 570.699,548 m, N 2.394.081,976 m, cách 4,02 m.',
  'KP1-68':'Cả 5 phiếu ép nước trùng tọa độ. Phiếu đổ nước cùng tọa độ nhưng ô D6 ghi KP2-67.',
@@ -409,9 +407,7 @@ const mapNotes={
 }
 const pinKind=h=>locations[h.id].kind
 let pinFilter='all'
-const mapOnly=[{id:'KP2-143',area:2,reference:true}]
-const mapPoints=rows=>rows.concat(mapOnly.filter(p=>rows.some(h=>h.area===p.area)&&!rows.some(h=>h.id===p.id)))
-const mapRows=rows=>mapPoints(rows).filter(h=>pinFilter==='all'||pinKind(h)===pinFilter||(pinFilter==='matched'&&pinKind(h)!=='summary'))
+const mapRows=rows=>rows.filter(h=>pinFilter==='all'||pinKind(h)===pinFilter||(pinFilter==='matched'&&pinKind(h)!=='summary'))
 function pinComparison(p){
  const c=p.comparison
  if(!c)return ''
@@ -425,7 +421,7 @@ const callouts={
  'KT1-1':[225,250],'KP2-67':[305,121],'KP1-66':[389,332],'KP2-66':[399,178],'KP1-65':[428,233],
  'KP1-147':[51,67],'KP2-147':[228,60],'KP2-146':[228,112],'KP1-146':[51,135],
  'KT2-2':[51,171],'KP2-145':[228,174],'KP1-145':[51,211],'KT2-1':[51,244],
- 'KP2-144':[228,230],'KP1-144':[51,283],'KP2-143':[228,294],'KP1-143':[51,335]
+ 'KP2-144':[228,230],'KP1-144':[51,283],'KP1-143':[228,335]
 }
 function sitePlan(rows,b){
  const one=b===1,w=one?470:280,s=one?24:16
@@ -441,7 +437,7 @@ function sitePlan(rows,b){
  return `<svg class="site-plan plan-${b}" viewBox="0 0 ${w} 395" aria-label="Sơ đồ tọa độ Bãi ${b}" role="group">
  <defs><pattern id="metres${b}" width="${s*2}" height="${s*2}" patternUnits="userSpaceOnUse"><path d="M0 ${s*2}V0H${s*2}" stroke="#d9e7e9" stroke-width="1.4" fill="none"/></pattern></defs>
  <rect width="100%" height="100%" fill="url(#metres${b})"/>
- <text x="15" y="25" fill="#415e6b" font-size="14" font-weight="700">BÃI ${b}  ·  ${rows.filter(h=>h.area===b).length} ĐIỂM</text>
+ <text x="15" y="25" fill="#415e6b" font-size="14" font-weight="700">BÃI ${b}  ·  ${rows.filter(h=>h.area===b).length} HỐ</text>
  <g transform="translate(${w-25},21)" fill="#345663"><text text-anchor="middle" y="-4" font-size="12" font-weight="bold">B</text><path d="M0 0L7 18L0 14L-7 18Z"/></g>
  ${pins}
  <path d="M16 371v6h${s*2}v-6" fill="none" stroke="#486672" stroke-width="2"/><text x="${24+s*2}" y="380" font-size="13" fill="#486672">2 m</text>
@@ -452,7 +448,7 @@ function mapDetails(h){
  return `<div class="pin-data"><div><b>${h.id}</b><small>Bãi ${h.area} · ${isKT(h)?'Kiểm tra':'Khoan phụt'}</small></div>
  <div><small>VN-2000 · Đông / Bắc (m)</small><b>${fmt(p.e,4)}　/　${fmt(p.n,4)}</b></div>
  <div><small>WGS 84 · Vĩ độ / Kinh độ</small><b>${p.lat.toFixed(8)}　/　${p.lng.toFixed(8)}</b></div>
- <div class="links">${h.reference?'<b>Chỉ có tọa độ</b>':'<a class="link" href="#ho/'+h.id+'">Hồ sơ hố →</a>'}<a href="${pinUrl(p)}" class="btn mini primary" target="_blank" rel="noopener noreferrer">Mở Google Maps ↗</a></div></div>
+ <div class="links"><a class="link" href="#ho/${h.id}">Hồ sơ hố →</a><a href="${pinUrl(p)}" class="btn mini primary" target="_blank" rel="noopener noreferrer">Mở Google Maps ↗</a></div></div>
  <p class="pin-source">Nguồn · ${p.source}${mapNotes[h.id]?'　<span>'+mapNotes[h.id]+'</span>':''}</p>
  ${p.comparison?'<p class="pin-source">'+pinComparison(p)+'</p>':''}`
 }
@@ -463,27 +459,27 @@ function mapPanel(all){
  const h=rows.find(h=>h.id===mapChoice)||rows[0];mapChoice=h.id
  const sites=[...new Set(rows.map(h=>h.area))]
  return `<section class="panel block collar-map" aria-label="Bản đồ vị trí hố khoan">
- <div class="row"><div><h2>Vị trí hố khoan</h2><p class="sub">${scope()} · ${rows.length}/${mapPoints(all).length} điểm · ${counts}</p></div>
+ <div class="row"><div><h2>Vị trí hố khoan</h2><p class="sub">${scope()} · ${rows.length}/${all.length} hố · ${counts}</p></div>
  <div class="bar">${all.some(h=>pinKind(h)!=='test')?`<select id="pinExtra" aria-label="Lọc nguồn tọa độ">${[['all','Tất cả nguồn'],['matched','Phiếu + CSV'],['qgis','Chỉ CSV Bãi 2'],['test','Chỉ phiếu thí nghiệm']].map(([k,l])=>'<option value="'+k+'" '+(pinFilter===k?'selected':'')+'>'+l+'</option>').join('')}</select>`:''}<select id="pinSelect" aria-label="Chọn hố trên bản đồ">${sites.map(b=>'<optgroup label="Bãi '+b+'">'+rows.filter(t=>t.area===b).map(t=>'<option '+(t.id===h.id?'selected':'')+'>'+t.id+'</option>').join('')+'</optgroup>').join('')}</select>
- <button class="mini" id="exportPins" title="Dùng với Google Earth hoặc Google My Maps">${icon('save')}Tải KML (${rows.length} điểm)</button></div></div>
+ <button class="mini" id="exportPins" title="Dùng với Google Earth hoặc Google My Maps">${icon('save')}Tải KML (${rows.length} hố)</button></div></div>
  <div class="map-layout"><div class="pin-plans ${sites.length===1?'one-plan':''}">${sites.map(b=>sitePlan(rows,b)).join('')}</div>
  <div class="satellite"><iframe id="gmap" title="Google Maps · ${h.id}" src="${mapFrame(locations[h.id])}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></div>
  <div class="map-guide">${legend([['#0d8378','Khoan phụt'],['#dd8429','Kiểm tra'],['#143346','Hố đang chọn']])}<small>Google Maps · <b id="pinCaption">${h.id}</b> · Cần kết nối mạng</small></div>
- ${ns('qgis')?`<p class="pin-missing"><b>KP2-143</b> chỉ có tọa độ, chưa tính vào khối lượng. Nhãn xanh nhạt lấy từ Bãi 2 (1).csv.${ns('summary')?' KP2-147 có nhãn nét đứt, tạm dùng Excel tổng hợp vì CSV thiếu mã này.':''}</p>`:''}
+ ${ns('qgis')?`<p class="pin-missing">Nhãn xanh nhạt dùng tọa độ từ Bãi 2 (1).csv.${ns('summary')?' KP2-147 có nhãn nét đứt, tạm dùng Excel tổng hợp vì CSV thiếu mã này.':''}</p>`:''}
  <div id="pinInfo" aria-live="polite">${mapDetails(h)}</div>
  <p class="pin-source"><span><strong>Theo tim tuyến COT · VN-2000, múi 3°, trục 105°.</strong> Ghim chỉ dùng để tra cứu. Cần kiểm tra mốc trắc địa trước khi định vị tại hiện trường.</span></p>
  <details class="note"><summary>Nguồn tọa độ và lưu ý khi sử dụng</summary><p>Sơ đồ từng bãi có thước tỷ lệ riêng. Chọn một hố để đổi ghim Google Maps. Nhập tệp KML vào Google Earth hoặc Google My Maps để xem tất cả các điểm đã lọc.</p>
  <p>VN-2000, múi 3°, kinh tuyến trục 105°, k₀ = 0,9999 (EPSG:5897). Chuyển sang WGS 84 bằng PROJ, phép chuyển EPSG:6960. Cả 32 đỉnh của hai tuyến trong bản vẽ DXF khớp với tệp KML tim tuyến COT ngày 26/09/2026 khi dùng hệ này. Báo cáo khảo sát ghi múi 6° cho các điểm lộ địa chất. Áp dụng múi 6° cho bảng hố khoan làm ghim lệch khoảng 719 m so với tim tuyến.</p>
  <p>Bãi 1 và hai hố KT2-1, KT2-2 dùng phiếu đổ nước, riêng KP1-68 dùng phiếu ép nước. KT1-1 và KT1-2 chênh khoảng 4 m giữa hai loại phiếu.</p>
- <p>Bãi 2 lấy 9 vị trí từ Bãi 2 (1).csv, gồm 8 hố có hồ sơ và điểm KP2-143, sau khi chuẩn hóa KP-1- thành KP1-. Tọa độ KP1-143 và KP1-147 lần lượt cách vị trí trên phiếu đổ nước 4,17 m và 2,59 m. Các giá trị thí nghiệm và phụt vữa vẫn theo mã hố trong hồ sơ.</p>
- <p>Ba mã KP1-142, KP2-142 và KP2-142.1 nằm ngoài đoạn 143–147 đang hiển thị. KP2-147 tạm dùng bảng tổng hợp ngày 19/12. Không gán KP2-143 cho KP2-147.</p><p>Độ lệch là khoảng cách phẳng giữa hai nguồn tọa độ. Tệp KML gồm các điểm đang hiển thị.</p></details></section>`
+ <p>Bãi 2 ưu tiên Bãi 2 (1).csv cho 8 hố trùng mã sau khi chuẩn hóa KP-1- thành KP1-. Tọa độ KP1-143 và KP1-147 lần lượt cách vị trí trên phiếu đổ nước 4,17 m và 2,59 m. Các giá trị thí nghiệm và phụt vữa vẫn theo mã hố trong hồ sơ.</p>
+ <p>KP2-147 tạm dùng tọa độ từ bảng tổng hợp ngày 19/12.</p><p>Độ lệch là khoảng cách phẳng giữa hai nguồn tọa độ. Tệp KML chỉ gồm các hố đang hiển thị.</p></details></section>`
 }
 function pinKml(rows){
  const items=rows.map(h=>{
   const p=locations[h.id],style=isKT(h)?'KT':'KP'
-  return `<Placemark><name>${h.id}</name><styleUrl>#${style}</styleUrl><description>Bãi ${h.area} · ${h.reference?'Điểm tham chiếu.':'Sâu '+fmt(h.depth)+' m · Miệng hố '+fmt(h.z)+' mRL.'} ${p.source}. ${mapNotes[h.id]||''} ${pinComparison(p)}</description><Point><coordinates>${p.lng},${p.lat},0</coordinates></Point></Placemark>`
+  return `<Placemark><name>${h.id}</name><styleUrl>#${style}</styleUrl><description>Bãi ${h.area} · Sâu ${fmt(h.depth)} m · Miệng hố ${fmt(h.z)} mRL. ${p.source}. ${mapNotes[h.id]||''} ${pinComparison(p)}</description><Point><coordinates>${p.lng},${p.lat},0</coordinates></Point></Placemark>`
  }).join('\n')
- return `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Hạ lưu kênh COT · ${rows.length} điểm · TM-3 105°</name><description>Đối chiếu theo tim tuyến COT 26/09/2026. VN-2000 TM-3 105°, EPSG:5897 chuyển sang WGS 84. Chỉ dùng tra cứu.</description><Style id="KP"><IconStyle><color>ff78830d</color></IconStyle></Style><Style id="KT"><IconStyle><color>ff2984dd</color></IconStyle></Style>${items}</Document></kml>`
+ return `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Hạ lưu kênh COT · ${rows.length} hố · TM-3 105°</name><description>Đối chiếu theo tim tuyến COT 26/09/2026. VN-2000 TM-3 105°, EPSG:5897 chuyển sang WGS 84. Chỉ dùng tra cứu.</description><Style id="KP"><IconStyle><color>ff78830d</color></IconStyle></Style><Style id="KT"><IconStyle><color>ff2984dd</color></IconStyle></Style>${items}</Document></kml>`
 }
 function bindMap(all){
  const rows=mapRows(all)
