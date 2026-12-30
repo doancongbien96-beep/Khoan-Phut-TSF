@@ -16,22 +16,23 @@ function profileData(h){
   offsets=[45, 215, 415, 598, 39, 215, 383, 581, 56, 235, 433, 616, 45, 225, 430, 623, 27, 247, 418, 586, 56, 224, 425, 592, 37, 217, 406, 591, 33, 221, 425, 605, 74]
   heights=[752,719,758,786,729,745,748,758,742]
  }
- const pieces=(a,b)=>{
-  let out=[]
-  for(let i=Math.floor(a);i<b&&i<offsets.length;i++){
-   const tray=first&&i>=23?7+Math.floor((i-23)/4):Math.floor((i+Number(first))/4),start=Math.max(i,a),end=Math.min(i+1,b)
-   out.push({tray,start,end,x:start-i,w:end-start,y:offsets[i]/heights[tray],height:(first?74:110)/heights[tray]})
-  }
-  return out
- }
+ const cards=photographedRuns[h.id]||[]
+ if(!core.length&&cards.length)core=cards.map((entry,i)=>[cards[i-1]?.[0]??0,entry[0],runNote(h,entry)])
+ const rows=photo?coreRows(h,offsets,heights):[]
+ const pieces=(a,b)=>clipCore(rows,a,b)
  const make=(key,name,data)=>data.map(([a,b,v,...more],i)=>({key:key+i,group:key,name,a,b,v,more,i}))
  const tests=[...make('w','Đổ nước',h.water),...make('l','Ép nước',h.lu)]
  const grout=make('g','Phụt vữa',aggregates(h)).sort((a,b)=>a.a-b.a)
  const trays=photo?traysFor(h):[]
  const extent=Math.max(h.depth,trays.at(-1)?.b||0,...[...tests,...grout].map(r=>r.b))
  let runs=make('r','Hiệp',core.map(([a,b,note])=>[a,b,'',note]))
+ runs.forEach((r,i)=>{
+  r.card=cards[i]
+  r.review=!!r.card&&(r.card[4]===1||r.card[1]===null)
+  if(r.review)r.name='Khoảng'
+ })
  if(photo&&!runs.length)runs=make('c','Khay',trays.map(p=>[p.a,p.b,'',p]))
- if(photo&&runs.at(-1).b<extent)runs.push({key:'missing',group:'missing',name:'Chưa có ảnh nõn',a:runs.at(-1).b,b:extent})
+ if(photo&&runs.at(-1).b<extent)runs.push({key:'missing',group:'missing',name:'Ngoài khoảng đã chia hiệp',a:runs.at(-1).b,b:extent})
  if(journal)runs=make('j','Nhật ký khoan',h.drillRuns.map(([day,a,b])=>[a,b,day+'/2026']))
  if(!photo&&!journal){
   // These are navigation intervals, never presented as recovered core runs.
@@ -45,13 +46,13 @@ function profileData(h){
   runs=make('d','Khoảng tra cứu',ranges)
  }
  const sections=[...runs,...tests,...grout]
- const id=t=>String(t.i+1).padStart(2,'0')
+ const id=t=>String(t.i+1).padStart(2,'0')+(t.review?'*':'')
  const label=t=>t.name+(['r','c'].includes(t.group)?' '+id(t):'')
  const rl=t=>range(h.z-t.a,h.z-t.b)+' mRL'
  const value=t=>t.group==='l'?fmt(t.v)+' LU':t.group==='w'?t.v==null?'Mất nước':'K = '+exp(t.v)+' cm/s':t.group==='g'?fmt(t.v,1)+' lít':t.v||''
  const info=t=>label(t)+' · '+range(t.a,t.b)+' m&#10;'+rl(t)+'&#10;'+value(t)
- const strip=t=>'<span class="k-strips">'+pieces(t.a,t.b).map(p=>`<span style="flex:${p.end-p.start}"><img alt="" src="assets/${h.id.toLowerCase()}-${p.tray+1}.webp" style="left:${-100*p.x/p.w}%;width:${100/p.w}%;top:${-100*p.y/p.height}%;height:${100/p.height}%"></span>`).join('')+'</span>'
- return {first,photo,journal,extent,runs,tests,grout,sections,pieces,id,label,rl,value,info,strip}
+ const strip=t=>coreStrip(h,pieces(t.a,t.b))
+ return {rows,first,photo,journal,extent,runs,tests,grout,sections,pieces,id,label,rl,value,info,strip}
 }
 function profileLog(h){
  const {first,photo,journal,extent,runs,tests,grout,id,label,rl,value,info,strip}=profileData(h)
@@ -83,15 +84,16 @@ function profileLog(h){
  const row=t=>{
   const empty=t.group==='missing',base=pair(t.a,t.b)+pair(h.z-t.a,h.z-t.b)
   let detail=''
-  if(empty)detail='<span>Chưa có ảnh nõn từ '+fmt(t.a)+' đến '+fmt(t.b)+' m<small>Chọn để xem kết quả thấm và phụt vữa</small></span>'
+  if(empty)detail='<span>Chưa chia hiệp từ '+fmt(t.a)+' đến '+fmt(t.b)+' m<small>Chọn để xem kết quả thấm và phụt vữa</small></span>'
   else if(t.group==='c')detail='<span class="tray-thumb"><img loading="lazy" src="'+t.more[0].src+'" alt="'+h.id+' · '+label(t)+'"></span>'
   else if(photo)detail=strip(t)
   else {
    const count=arr=>arr.filter(r=>r.a<t.b&&r.b>t.a).length
    detail=`<span class="k-interval"><b>${journal?t.v:range(t.a,t.b)+' m'}</b><small>${journal?'Khoan '+fmt(t.b-t.a)+' m':count(tests)+' đoạn thử · '+count(grout)+' đoạn phụt'}</small></span>`
   }
-  if((t.b-t.a)*scale<30)return `<button class="k-run k-tiny" ${action(t)}><span>${label(t)} · ${range(t.a,t.b)} m ↗</span></button>`
-  return `<button class="k-run ${empty?'k-empty':''}" ${action(t)}><b>${empty?'—':id(t)}</b>${base}${detail}</button>`
+  if((t.b-t.a)*scale<32&&t.group==='r')return `<button class="k-run k-short ${t.review?'review':''}" ${action(t)}><b>${id(t)}</b><span>${range(t.a,t.b)} m</span>${detail}</button>`
+  if((t.b-t.a)*scale<30)return `<button class="k-run k-gap" ${action(t)}><span>${range(t.a,t.b)} m · Chưa chia hiệp</span></button>`
+  return `<button class="k-run ${empty?'k-empty':t.review?'review':''}" ${action(t)}><b>${empty?'—':id(t)}</b>${base}${detail}</button>`
  }
  const geoColors={IA1:'#f2cca2',IA2:'#f7dea9',IB:'#f3e7bf',IIA:'#c9e6df',IIB:'#c8dfe9'}
  const levelsGW=first?[[h.gw,'Tổng hợp'],[54.25,'Ép nước'],[53.55,'Đổ nước']]:[]
@@ -103,7 +105,7 @@ function profileLog(h){
  return `<section class="logbook block kt-live" aria-label="Biểu đồ tổng hợp ${h.id}">
  <div class="k-tool row"><div><h2>${photo?'Nõn khoan, độ thấm và phụt vữa':'Độ thấm và phụt vữa theo cao độ'}</h2><p>Chọn ${photo?byTray?'khay nõn':'hiệp khoan':'khoảng sâu'} hoặc đoạn thí nghiệm để đối chiếu theo độ sâu.</p></div>
  <form id="kLocate"><select aria-label="Tra theo"><option value="d">Độ sâu (m)</option><option value="z">Cao độ (mRL)</option></select><input type="text" inputmode="decimal" placeholder="0–${fmt(extent)} m" aria-label="Giá trị tra cứu" required><button class="btn primary">Tra cứu</button></form></div>
- ${photo?'<div class="photo-source"><a class="link" href="#anh/'+h.id+'">'+coreSummary(h)+' ↗</a>'+(coreWarning(h)?'<span>'+coreWarning(h)+'</span>':'')+'</div>':''}
+ ${photo?'<div class="photo-source"><a class="link" href="#anh/'+h.id+'">'+coreSummary(h)+' ↗</a><small>Mốc hiệp đọc sơ bộ từ thẻ ảnh. Vị trí trên khay là gần đúng.</small>'+(runs.some(r=>r.review)?'<span>* Khoảng cần đối chiếu nhật ký.</span>':'')+(coreWarning(h)?'<span>'+coreWarning(h)+'</span>':'')+'</div>':''}
  <div class="logscroll"><div class="k-grid ${photo?'':'k-nocore'}" style="--print-scale:${extent>45?.40:.55}">
  <div class="k-head">${headers.map(([a,b])=>'<div>'+a+'<small>'+b+'</small></div>').join('')}</div>
  <div class="k-body" style="height:${extent*scale}px">
@@ -153,11 +155,13 @@ function bindProfile(h){
   }
   open(runs.find(t=>t.a<=d&&d<t.b)||runs.at(-1),d)
  }
- const photo=t=>{
+ const photo=(t,d)=>{
   const segments=pieces(t.a,t.b)
   return [...new Set(segments.map(p=>p.tray))].map(k=>{
    const marks=segments.filter(p=>p.tray===k).map(p=>`<i style="left:${100*p.x}%;width:${100*p.w}%;top:${100*p.y}%;height:${100*p.height}%"></i>`).join('')
-   return `<div class="k-photo"><button class="k-zoom" aria-pressed="false" aria-label="Phóng to khay ${first&&k>=7?k:k+1}"><img src="assets/${h.id.toLowerCase()}-${k+1}.webp" alt="Khay nõn ${first&&k>=7?k:k+1} · ${h.id}">${marks}</button></div><p>Khay ${first&&k>=7?k:k+1} · Khung vàng đánh dấu gần đúng phần nõn của hiệp. Chọn ảnh để phóng to hoặc thu nhỏ.</p>`
+   const p=traysFor(h)[k],part=segments.filter(x=>x.tray===k)
+   const a=part[0].start,b=part.at(-1).end,point=d!==null&&d>=a&&d<=b?d:+((a+b)/2).toFixed(4)
+   return `<div class="k-photo"><button class="k-zoom" aria-pressed="false" aria-label="Phóng to khay ${k+1}"><img src="${p.src}" alt="Khay nõn ${k+1} · ${h.id}">${marks}</button></div><p class="row"><span>Khay ${k+1} · Khung vàng chỉ vị trí gần đúng. Bấm ảnh để phóng to.</span><a class="link" href="#anh/${h.id}/${k+1}/${point}">Tra cứu từng mét ↗</a></p>`
   }).join('')
  }
  function open(t,d=null){
@@ -171,7 +175,7 @@ function bindProfile(h){
    if(!entries.length)return ''
    return '<div class="k-related"><h3>'+title+'</h3>'+entries.map(r=>`<button data-open="${r.key}"><span>${label(r)} · ${range(r.a,r.b)} m</span><b>${value(r)} ↗</b></button>`).join('')+'</div>'
   }
-  let desc=isRun?t.more[0]:isGap?'Chưa có ảnh nõn cho khoảng này.':value(t)
+  let desc=isRun?t.more[0]:isGap?'Khoảng nằm ngoài các mốc hiệp đã xác định. '+coreWarning(h):value(t)
   if(t.group==='c')desc='Khoảng sâu theo tên ảnh. '+coreWarning(h)
   if(!hasPhotos&&isRow)desc=(journal?'Ngày khoan '+t.v+' · '+fmt(t.b-t.a)+' m. ':'')+'Chưa có ảnh nõn cho hố này.'
   if(t.group==='l')desc+='　·　K ≈ '+exp(t.v*1.3e-5)+' cm/s　·　'+(t.v<3?'Dưới 3 LU':'Gấp '+fmt(t.v/3)+' lần ngưỡng 3 LU')
@@ -189,8 +193,8 @@ function bindProfile(h){
   <button aria-label="Đóng" data-close>×</button></div>
   <div class="k-content">
   ${selected?'<div class="k-point">Vị trí tra cứu · '+fmt(d)+' m　/　'+fmt(h.z-d)+' mRL</div>':''}
-  <div class="k-descr">${desc}</div>
-  ${isRun?photo(t):t.group==='c'?corePicture(h,t.more[0]):''}
+  <div class="run-intro">${isRun?runCard(h,t):''}<div class="k-descr">${desc}</div></div>
+  ${isRun?photo(t,d):t.group==='c'?corePicture(h,t.more[0]):''}
   ${isRow&&!isGap&&hasPhotos?extraPhotos(h,t).map(p=>corePicture(h,p)).join(''):''}
   ${block('Thí nghiệm cùng khoảng sâu',tests)}
   ${!tests.some(overlaps)?'<p>Chưa có kết quả thí nghiệm thấm tại vị trí này.</p>':''}
@@ -198,12 +202,13 @@ function bindProfile(h){
   ${!grout.some(overlaps)?'<p>Chưa có số liệu phụt vữa tại vị trí này.</p>':''}
   ${!isRow?block(hasPhotos?'Nõn khoan cùng khoảng sâu':journal?'Nhật ký khoan':'Khoảng tra cứu',runs):''}
   <p class="note">Giá trị thí nghiệm và khối lượng vữa tính cho cả đoạn ghi trên từng dòng.</p></div>
-  <div class="k-nav">${go(group[i-1],'← '+(isRow&&hasPhotos?runs[0].name:'Đoạn')+' trước')}<span>${i+1} / ${group.length}</span>${go(group[i+1],(isRow&&hasPhotos?runs[0].name:'Đoạn')+' sau →')}</div>`
+  <div class="k-nav">${go(group[i-1],'← '+(isRow&&hasPhotos?(runs[0].group==='r'?'Hiệp':runs[0].name):'Đoạn')+' trước')}<span>${i+1} / ${group.length}</span>${go(group[i+1],(isRow&&hasPhotos?(runs[0].group==='r'?'Hiệp':runs[0].name):'Đoạn')+' sau →')}</div>`
   if(typeof localFiles==='function')localFiles(dlg)
   if(!dlg.open)dlg.showModal()
   dlg.querySelector('[data-close]').focus({preventScroll:true})
   dlg.querySelector('.k-nav').hidden=group.length<2
   dlg.scrollTop=0
+  dlg.querySelector('.k-content').scrollTop=0
   mark(body.querySelector('[data-kt="'+t.key+'"]'))
  }
  dlg.onclick=e=>{

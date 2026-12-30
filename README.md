@@ -8,6 +8,7 @@ Website tĩnh tiếng Việt. Mở index.html trực tiếp hoặc xuất bản 
 
 - 24 hố tại hai bãi theo danh mục thí nghiệm 29/12/2026. Số liệu phụt ngày 19/12/2026 có 20 hố.
 - 280 ảnh nõn tại 24 hố. Mục `#anh/KT1-1` cho phép chọn hố và tra cứu ảnh theo độ sâu hoặc cao độ. Danh mục `cores.js` có 274 khoảng theo tên tệp, 4 ảnh có khoảng chồng lấn và 2 ảnh cận cảnh. Tên ảnh cuối của KP1-65, KP1-67, KP1-69 và KP2-66 khác với chiều sâu trong hồ sơ. Ảnh không thay đổi số liệu khoan.
+- Cả 24 hố dùng mẫu KT1-1. Tệp `runs.js` lưu mốc thẻ ảnh, vị trí thẻ và các khoảng cần kiểm tra (*). Vị trí trên dải nõn được ước tính theo hàng khay, không dùng để đo chiều dài thu hồi. Mở một hiệp để xem ảnh khay, thẻ và các đoạn thử hoặc phụt giao với hiệp đó.
 - Xem mục Nguồn dữ liệu để đối chiếu chiều dài khoan, các mốc hiệu chỉnh và phạm vi áp dụng. Không dùng số liệu chưa đối chiếu để chốt khối lượng.
 
 ## Cập nhật

@@ -1740,13 +1740,13 @@ const coreWarning=h=>{
 const extraPhotos=(h,t)=>corePhotos[h.id].filter(p=>p.extra&&(p.point!=null?p.point>=t.a&&p.point<t.b:p.a<t.b&&p.b>t.a))
 function coreSummary(h){
  const all=corePhotos[h.id],trays=traysFor(h),n=all.length-trays.length
- return trays.length+' khoảng ảnh · '+range(0,trays.at(-1).b)+' m'+(n?' · '+n+' ảnh bổ sung':'')
+ return (photographedRuns[h.id]?.length||0)+' khoảng theo thẻ · '+trays.length+' khay · '+range(0,trays.at(-1).b)+' m'+(n?' · '+n+' ảnh bổ sung':'')
 }
 function corePanel(h){
  const id=h.id,all=corePhotos[id]
  return `<section class="panel block core-preview"><div class="row"><div><h2>Ảnh nõn khoan · ${id}</h2><p class="sub">${coreSummary(h)}</p></div><div class="links">
- ${id==='KT1-4'||id==='KT1-1'?'<a class="link" href="'+id.toLowerCase()+'.html">Thẻ hiệp đã số hóa'+' ↗</a>':''}
- <a class="btn primary" href="#anh/${id}">Xem ${all.length} ảnh →</a></div></div>
+ ${id==='KT1-4'||id==='KT1-1'?'<a class="link" href="'+id.toLowerCase()+'.html">Bản tra cứu cũ'+' ↗</a>':''}
+ <a class="btn primary" href="#anh/${id}">Tra cứu ${all.length} ảnh →</a></div></div>
  <a href="#anh/${id}/4"><img class="heroPhoto" loading="lazy" src="${traysFor(h)[3].src}" alt="Ảnh khay thứ tư của ${id}"></a></section>`
 }
 function corePicture(h,p,n){
@@ -1767,6 +1767,7 @@ function zoomPhoto(zoom,e){
 function coreGallery(h,no){
  const list=traysFor(h),index=Number.isInteger(+no)&&no>0&&no<=list.length?+no-1:0
  const p=list[index],extra=extraPhotos(h,p),warn=coreWarning(h),id=h.id
+ const log=profileData(h)
  const href=i=>'#anh/'+id+'/'+(i+1)
  const link=(i,name)=>list[i]?'<a class="btn" href="'+href(i)+'">'+name+'</a>':'<button class="btn" disabled>'+name+'</button>'
  const selectHole='<select id="pick" aria-label="Chọn hố khoan">'+holes.filter(pic).map(x=>'<option '+(x.id===id?'selected':'')+'>'+x.id+'</option>').join('')+'</select>'
@@ -1777,21 +1778,22 @@ function coreGallery(h,no){
  <div class="row"><div><h2>Khay ${index+1} / ${list.length} · ${range(p.a,p.b)} m</h2><p class="sub">${range(h.z-p.a,h.z-p.b)} mRL · Miệng hố ${fmt(h.z)} mRL</p></div>
  <form class="bar" id="coreLocate"><select aria-label="Tra theo"><option value="d">Độ sâu (m)</option><option value="z">Cao độ (mRL)</option></select><input inputmode="decimal" aria-label="Vị trí" required><button class="btn primary">Tra cứu</button></form></div>
  <div class="tray-picker">${link(index-1,'← Trước')}<select aria-label="Chọn khay" id="trayPick">${list.map((x,i)=>'<option value="'+i+'" '+(index===i?'selected':'')+'>Khay '+(i+1)+' · '+range(x.a,x.b)+' m</option>').join('')}</select>${link(index+1,'Sau →')}</div>
- ${[p,...extra].map(x=>corePicture(h,x)).join('')}
+ ${meterView(h,index,log)}
+ ${corePicture(h,p)}
+ ${extra.map(x=>corePicture(h,x)).join('')}
  <p class="note">Chọn ảnh để phóng to. Khoảng sâu lấy theo tên tệp, có thể khác mốc trên thẻ hiệp. Ảnh bổ sung được ghép với khay tương ứng.</p>
  </section>`
  $('pick').onchange=e=>location.hash='anh/'+e.target.value
  $('trayPick').onchange=e=>location.hash=href(+e.target.value)
- const form=$('coreLocate'),input=form.querySelector('input'),mode=form.querySelector('select'),end=list.at(-1).b
+ const seek=bindMeter(h,index,log,href)
+ const form=$('coreLocate'),input=form.querySelector('input'),mode=form.querySelector('select'),end=log.rows.at(-1).end
  mode.onchange=()=>{input.value='';input.placeholder=mode.value==='d'?'0–'+fmt(end):range(h.z-end,h.z);input.setCustomValidity('')}
  mode.onchange()
  input.oninput=()=>input.setCustomValidity('')
  form.onsubmit=e=>{
   e.preventDefault()
   const s=input.value.trim().replace(',','.'),d=+(mode.value==='z'?h.z-Number(s):Number(s)).toFixed(6)
-  const i=list.findIndex(x=>x.a<=d&&(d<x.b||d===end&&x.b===end))
-  if(!/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)||i<0){input.setCustomValidity('Phạm vi ảnh · '+input.placeholder+(mode.value==='d'?' m':' mRL'));input.reportValidity();return}
-  location.hash=href(i)
+  if(!/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)||!seek(d)){input.setCustomValidity('Phạm vi ảnh · '+input.placeholder+(mode.value==='d'?' m':' mRL'));input.reportValidity();return}
  }
  for(const btn of app.querySelectorAll('.k-zoom'))btn.onclick=e=>zoomPhoto(btn,e)
 }
