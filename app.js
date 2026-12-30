@@ -154,7 +154,11 @@ function results(){
  legend([['#65798b','Cao độ miệng hố'],['#007c86','Mực nước ngầm'],['#b5dce9','Hố kiểm tra']])+
  profileChart(a,result)+legend(lgrows)+'<p class="note">'+note+' Nét đứt tại 52 mRL. Bấm vào cột để mở hồ sơ hố.</p>')+'</section>'+
  (!org&&result==='compare'?'<section class="panel block"><h2>Đối chiếu với ngưỡng 3 LU</h2><div class="scroll tabular">'+table(['Hố','Độ sâu (m)','Cao độ (mRL)','Dài (m)','K (cm/s)','K / ngưỡng'],cmp)+'</div></section>':'')+
- (!org&&!isG?'<section class="panel block"><h2>Phân loại mức độ thấm</h2>'+legend([[colors[0],'Thực tế không thấm'],[colors[1],'Thấm yếu · 1 đến < 3 LU'],[colors[2],'Thấm yếu · 3 đến < 10 LU'],[colors[3],'Thấm vừa'],[colors[4],'Thấm mạnh']])+'<p class="note">Theo cách nhóm của biểu đồ dự án, tham chiếu Phụ lục D.2 TCVN 8477 và phép quy đổi trong TCVN 9149:2024.</p></section>':'')
+ (!org&&!isG?'<section class="panel block"><h2>Phân loại mức độ thấm</h2>'+
+  legend(['Thực tế không thấm','Thấm yếu','Thấm yếu','Thấm vừa','Thấm mạnh'].map((name,i)=>[colors[i],name+' · '+levels[i]+' LU']))+
+  '<p class="note"><strong>1 LU (Lugeon)</strong> tương ứng với lưu lượng nước hấp thụ 1 lít/phút cho mỗi mét chiều dài đoạn thí nghiệm ở áp lực 1 MPa (10 bar).'+
+  (isL||both?' Biểu đồ dùng màu xám riêng cho kết quả 0 LU.':'')+'</p>'+
+  '<p class="sub">Các khoảng LU theo quy ước của dự án, tham chiếu Phụ lục D.2 TCVN 8477. Hệ số thấm quy đổi gần đúng theo TCVN 9149:2024.</p></section>':'')
 }
 // All tracks share a depth scale but retain their own interval boundaries.
 function boreholeLog(h){
