@@ -48,13 +48,32 @@ function barChart(a){
  })
  return svg(W,H,b,'Khối lượng theo hố khoan')
 }
+function inspectionLengths(rows){
+ const kt=rows.filter(isKT),known=kt.filter(h=>Number.isFinite(h.depth))
+ const meters=known.length?sum(known,h=>h.depth):null
+ const coverage=known.length+'/'+kt.length+' hố có độ sâu'
+ const detailButton='<button class="link" type="button" id="ktDetail" aria-label="Chi tiết chiều dài khoan kiểm tra">Chi tiết ↗</button>'
+ return {
+  card:card('ruler','Chiều dài khoan KT',fmt(meters),meters==null?'':'m',coverage+' · '+detailButton),
+  open(){
+   const d=$('ktSummary')
+   const entries=kt.map(h=>tr([link(h),'Bãi '+h.area,h.depth==null?'Chưa xác nhận':fmt(h.depth),fmt(h.water.at(-1)?.[1])]))
+   const msg=known.length?(known.length===kt.length?'Tổng chiều dài':'Chiều dài đã xác nhận')+' của '+known.length+'/'+kt.length+' hố là <b>'+fmt(meters)+' m</b>.':'Chưa có chiều sâu kết thúc cho các hố kiểm tra ở bãi này.'
+   d.innerHTML='<form method="dialog"><button aria-label="Đóng">×</button></form><h2 id="ktHeading">Chiều dài khoan kiểm tra</h2><p>'+scope()+' · '+msg+'</p><div class="scroll spaced">'+table(['Mã hố','Khu vực','Sâu cuối hố (m)','Đổ nước đến (m)'],entries)+'</div><p class="note">Chỉ cộng các hố có chiều sâu kết thúc. Độ sâu đổ nước cuối cùng cho biết vị trí thí nghiệm, chưa đủ để xác định đáy hố.</p>'
+   d.querySelectorAll('a').forEach(l=>l.onclick=()=>d.close())
+   d.showModal()
+  }
+ }
+}
 function home(){
  let a=current(),kp=a.filter(h=>!isKT(h)),gr=a.filter(h=>h.grout.length),lu=a.flatMap(h=>h.lu),n=lu.filter(t=>t[2]<3).length,p=100*n/lu.length,unk=a.filter(h=>!h.depth).length,km=sum(kp,h=>h.depth)
  
- app.innerHTML=title('Tổng quan khoan phụt',areas())+'<div class="cards">'+card('drill','Tổng số hố',a.length,'hố',kp.length+' khoan phụt · '+(a.length-kp.length)+' kiểm tra')+card('ruler','Chiều dài khoan KP',fmt(km),'m',kp.length+' hố KP · <button class="link" data-info>Đối chiếu ↗</button>')+card('drop','Vữa hấp thụ',fmt(sum(gr,h=>mass(h,2)),1),'lít',gr.length+' hố có dữ liệu phụt')+card('cube','Xi măng hấp thụ',fmt(sum(gr,h=>mass(h,3))/1000),'tấn','Cập nhật 19/12/2026')+'</div>'+
+ const ktLength=inspectionLengths(a)
+ app.innerHTML=title('Tổng quan khoan phụt',areas())+'<div class="cards overview-cards">'+card('drill','Tổng số hố',a.length,'hố',kp.length+' khoan phụt · '+(a.length-kp.length)+' kiểm tra')+card('ruler','Chiều dài khoan KP',fmt(km),'m',kp.length+' hố KP · <button class="link" data-info>Đối chiếu ↗</button>')+ktLength.card+card('drop','Vữa hấp thụ',fmt(sum(gr,h=>mass(h,2)),1),'lít',gr.length+' hố có dữ liệu phụt')+card('cube','Xi măng hấp thụ',fmt(sum(gr,h=>mass(h,3))/1000),'tấn','Cập nhật 19/12/2026')+'</div>'+
  '<div class="dual"><section class="panel"><div class="row"><div><h2>Khối lượng theo hố khoan</h2><p class="sub">'+scope()+' · Chọn cột để xem hồ sơ</p></div><select id="metric" aria-label="Chỉ tiêu khối lượng">'+[['kg','Xi măng (tấn)'],['l','Vữa (lít)'],['m','Độ sâu (m)']].map(([id,t])=>'<option value="'+id+'" '+(id===metric?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+legend([['#10877f','Khoan phụt'],['#e69a47','Kiểm tra']])+barChart(a)+'<p class="note">'+(metric==='m'?'Còn '+unk+' hố chưa xác nhận chiều sâu kết thúc.':'Số liệu ngày 19/12/2026 gồm cả đoạn từ 0 m. Dấu gạch ngang chỉ hố chưa có số liệu phụt.')+'</p></section>'+
  '<section class="panel donut"><div><h2>Kết quả ép nước</h2><p class="sub">'+lu.length+' đoạn · '+a.filter(h=>h.lu.length).length+' hố · 29/12/2026</p></div><div class="ring" style="background:conic-gradient(#10877f 0 '+p+'%,#e69a47 '+p+'% 100%)"><div><b>'+fmt(p,1)+'%</b><small>Dưới 3 LU</small></div></div><div class="stats">'+[['#10877f','< 3 LU',n],['#e69a47','≥ 3 LU',lu.length-n]].map(([c,t,k])=>'<div class="row"><span class="key">'+dot(c)+t+'</span><b>'+k+' đoạn <span class="thin"> · '+fmt(100*k/lu.length,1)+'%</span></b></div>').join('')+'<div class="row"><a class="link" href="#ket-qua/lu">Xem kết quả ép nước →</a></div></div></section></div>'+
  '<section class="panel block"><div class="row"><h2>Danh sách hố khoan <span class="thin" id="count"></span></h2><div class="bar"><label class="search">'+icon('search')+'<input id="query" type="search" aria-label="Tìm hố" placeholder="Tìm mã hố…"></label><select id="kind" aria-label="Loại hố"><option value="">Tất cả loại hố</option><option value="KP">Khoan phụt</option><option value="KT">Kiểm tra</option></select><button id="csv" class="mini">'+icon('save')+'Xuất CSV</button></div></div><div class="tabular scroll" id="list"></div></section>'
+ $('ktDetail').onclick=ktLength.open
  $('metric').onchange=e=>{metric=e.target.value;home()};$('kind').value=kind;$('query').value=query
  $('query').oninput=e=>{query=e.target.value;list()};$('kind').onchange=e=>{kind=e.target.value;list()};$('csv').onclick=csv;list()
 }

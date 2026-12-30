@@ -79,3 +79,19 @@ footer.shell{border-top:1px solid var(--line);padding:17px 0 26px;color:var(--mu
 .strips{display:flex;flex:1;gap:1px;height:65%;max-height:37px}.strips span{overflow:hidden;position:relative}.strips img{position:absolute;max-width:none}
 @media(max-width:600px){.logfoot{padding:10px 13px;gap:6px;font-size:12px}.logsheet.large{width:1200px}.loghead{padding:12px}}
 @media print{.logscroll{overflow:visible}.logsheet,.logsheet.large{display:block!important;width:100%}.logsheet img{max-height:92vh;object-fit:contain}.logbook{break-before:page;break-after:page;border:0;border-radius:0}.logfoot.row{display:none}.logbook:has(.trackgrid){zoom:.58}}
+
+/* Five volume indicators on the overview only. */
+.overview-cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.overview-cards .card{padding:18px 16px}
+.overview-cards .card h3{padding-right:29px}
+.overview-cards .ico{width:30px;height:30px;right:12px;top:14px}
+.overview-cards .card:nth-child(3) .ico{background:#fff0df;color:#b9621b}
+.overview-cards .card:nth-child(4) .ico{background:#e6f5fa;color:#257693}
+.overview-cards .card:nth-child(5) .ico{background:#eeeafe;color:#7654b4}
+.overview-cards .sub,.overview-cards .link{font-size:12px}
+#ktSummary{width:min(590px,94vw);max-width:94vw}
+#ktSummary h2{margin-right:50px}
+#ktSummary .note{border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:1220px){.overview-cards{gap:10px}.overview-cards .card{padding:16px 12px}.overview-cards .ico{display:none}.overview-cards .card h3{font-size:13px;padding-right:0;max-width:none}}
+@media(max-width:980px){.overview-cards{grid-template-columns:repeat(6,minmax(0,1fr))}.overview-cards .card{grid-column:span 2}.overview-cards .card:nth-child(n+4){grid-column:span 3}}
+@media(max-width:710px){.overview-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-cards .card:nth-child(n){grid-column:span 1;padding:13px 11px}.overview-cards .card:first-child{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}.overview-cards .card:first-child strong{margin:0}.overview-cards .card:first-child .sub{margin-left:auto}.overview-cards .sub,.overview-cards .link{font-size:11px}.overview-cards .card h3{font-size:12px}#ktSummary{padding:16px}#ktSummary th,#ktSummary td{padding:10px 8px}}
