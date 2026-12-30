@@ -62,11 +62,11 @@ function elevationChart(rows){
 function barChart(a){
  if(metric==='rl')return elevationChart(a)
  const W=1100,H=266,X=44,Y=200,dx=(W-X-10)/a.length
- let b='',u=metric==='kg'?' tấn':metric==='l'?' lít':' m',fn=h=>metric==='kg'?mass(h,3)/1000:metric==='l'?mass(h,2):h.depth
- let step=metric==='kg'?(Math.max(...a.map(fn))>5?2:1.25):metric==='l'?(area===1?2000:4000):16
+ let b='',u=metric==='kg'?' tấn':' lít',fn=h=>metric==='kg'?mass(h,3)/1000:mass(h,2)
+ let step=metric==='kg'?(Math.max(...a.map(fn))>5?2:1.25):(area===1?2000:4000)
  for(let i=0;i<=4;i++){let y=Y-i*45;b+=line(X,y,W-7,y)+svgText(X-8,y+4,fmt(i*step,Number.isInteger(i*step)?0:2),'end')}
  a.forEach((h,i)=>{
- let x=X+(i+.5)*dx,w=Math.min(35,dx*.58),v=fn(h),hh=v/(4*step)*180,has=metric==='m'?!!h.depth:!!h.grout.length
+ let x=X+(i+.5)*dx,w=Math.min(35,dx*.58),v=fn(h),hh=v/(4*step)*180,has=!!h.grout.length
  b+=hit(h,(has?fmt(v,metric==='l'?1:2)+u:'Chưa có số liệu')+'&#10;Bấm để xem hồ sơ')
  b+=rect(x-dx/2,6,dx,248,'#eaf4f4',3,'class="shade"')
  if(has)b+=rect(x-w/2,Y-hh,w,hh,isKT(h)?'#e69a47':'#10877f',3)+svgText(x,Y-hh-6,fmt(v,metric==='l'?0:2),'middle','style="font-size:'+11.5+'px;font-weight:600"')
@@ -94,15 +94,15 @@ function inspectionLengths(rows){
  }
 }
 function home(){
- let a=current(),kp=a.filter(h=>!isKT(h)),gr=a.filter(h=>h.grout.length),unk=a.filter(h=>!h.depth).length,km=sum(kp,h=>h.depth)
+ let a=current(),kp=a.filter(h=>!isKT(h)),gr=a.filter(h=>h.grout.length),km=sum(kp,h=>h.depth)
  
  const ktLength=inspectionLengths(a)
  const elevations=metric==='rl'
  const chartTitle=elevations?'Cao độ miệng và đáy hố khoan':'Khối lượng theo hố khoan'
  const chartNote=elevations?'Số trên và dưới mỗi cột là cao độ miệng và đáy hố. Cao độ đáy bằng cao độ miệng trừ chiều sâu khoan, tính theo hố đứng. Nét đứt đánh dấu 52 mRL.':
-  metric==='m'?(unk?'Còn '+unk+' hố chưa xác nhận chiều sâu kết thúc.':'Chiều dài khoan KT theo nhật ký Sông Đà đến 29/12/2026. Chọn cột để xem từng hố.'):'Số liệu ngày 19/12/2026 gồm cả đoạn từ 0 m. Dấu gạch ngang chỉ hố chưa có số liệu phụt.'
+  'Số liệu ngày 19/12/2026 gồm cả đoạn từ 0 m. Dấu gạch ngang chỉ hố chưa có số liệu phụt.'
  app.innerHTML=title('Tổng quan khoan phụt',areas())+'<div class="cards overview-cards">'+card('drill','Tổng số hố',a.length,'hố',kp.length+' khoan phụt · '+(a.length-kp.length)+' kiểm tra')+card('ruler','Chiều dài khoan KP',fmt(km),'m',kp.length+' hố KP · <button class="link" data-info>Đối chiếu ↗</button>')+ktLength.card+card('drop','Vữa hấp thụ',fmt(sum(gr,h=>mass(h,2)),1),'lít',gr.length+' hố có dữ liệu phụt')+card('cube','Xi măng hấp thụ',fmt(sum(gr,h=>mass(h,3))/1000),'tấn','Cập nhật 19/12/2026')+'</div>'+
- '<section class="panel block volumes"><div class="row"><div><h2>'+chartTitle+'</h2><p class="sub">'+scope()+' · Chọn cột để xem hồ sơ</p></div><select id="metric" aria-label="Chỉ tiêu khối lượng">'+[['rl','Cao độ (mRL)'],['m','Độ sâu (m)'],['kg','Xi măng (tấn)'],['l','Vữa (lít)']].map(([id,t])=>'<option value="'+id+'" '+(id===metric?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+legend([['#10877f','Khoan phụt'],['#e69a47','Kiểm tra']])+barChart(a)+'<p class="note">'+chartNote+'</p></section>'+
+ '<section class="panel block volumes"><div class="row"><div><h2>'+chartTitle+'</h2><p class="sub">'+scope()+' · Chọn cột để xem hồ sơ</p></div><select id="metric" aria-label="Chỉ tiêu khối lượng">'+[['rl','Cao độ (mRL)'],['kg','Xi măng (tấn)'],['l','Vữa (lít)']].map(([id,t])=>'<option value="'+id+'" '+(id===metric?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+legend([['#10877f','Khoan phụt'],['#e69a47','Kiểm tra']])+barChart(a)+'<p class="note">'+chartNote+'</p></section>'+
  '<section class="panel block"><div class="row"><h2>Danh sách hố khoan <span class="thin" id="count"></span></h2><div class="bar"><label class="search">'+icon('search')+'<input id="query" type="search" aria-label="Tìm hố" placeholder="Tìm mã hố…"></label><select id="kind" aria-label="Loại hố"><option value="">Tất cả loại hố</option><option value="KP">Khoan phụt</option><option value="KT">Kiểm tra</option></select><button id="csv" class="mini">'+icon('save')+'Xuất CSV</button></div></div><div class="tabular scroll" id="list"></div></section>'
  $('ktDetail').onclick=ktLength.open
  $('metric').onchange=e=>{metric=e.target.value;home()};$('kind').value=kind;$('query').value=query
