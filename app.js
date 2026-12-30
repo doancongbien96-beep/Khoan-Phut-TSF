@@ -263,17 +263,17 @@ const locations={
   }
  },
  "KP1-143": {
-  "e": 570618.979,
-  "n": 2394347.466,
-  "lat": 21.64347447,
-  "lng": 105.68414058,
-  "source": "Đổ nước · Thí nghiệm đổ nước1.xls · K1-143 (10.4-15.4) · K5 (Đông), K4 (Bắc)",
-  "kind": "test",
+  "e": 570621.204,
+  "n": 2394343.935,
+  "lat": 21.64344249,
+  "lng": 105.68416193,
+  "source": "Bãi 2 (1).csv · Dòng 10 · X (Đông), Y (Bắc)",
+  "kind": "qgis",
   "comparison": {
-   "e": 570621.204,
-   "n": 2394343.935,
+   "e": 570618.979,
+   "n": 2394347.466,
    "dist": 4.173557954504406,
-   "label": "Bãi 2.csv · Dòng 10"
+   "label": "Phiếu đổ nước và Excel tổng hợp 19/12"
   }
  },
  "KP1-144": {
@@ -281,7 +281,7 @@ const locations={
   "n": 2394347.738,
   "lat": 21.64347687,
   "lng": 105.68415435,
-  "source": "Bãi 2.csv · Dòng 11 · X (Đông), Y (Bắc) · Đối chiếu CSV QGIS 27/11, dòng 145",
+  "source": "Bãi 2 (1).csv · Dòng 11 · X (Đông), Y (Bắc)",
   "kind": "qgis",
   "comparison": {
    "e": 570619.306,
@@ -303,7 +303,7 @@ const locations={
   "n": 2394350.44,
   "lat": 21.64350124,
   "lng": 105.68416192,
-  "source": "Bãi 2.csv · Dòng 5 · X (Đông), Y (Bắc) · Đối chiếu CSV QGIS 27/11, dòng 320",
+  "source": "Bãi 2 (1).csv · Dòng 5 · X (Đông), Y (Bắc)",
   "kind": "qgis",
   "comparison": {
    "e": 570621.175,
@@ -317,7 +317,7 @@ const locations={
   "n": 2394351.679,
   "lat": 21.64351249,
   "lng": 105.68414789,
-  "source": "Bãi 2.csv · Dòng 12 · X (Đông), Y (Bắc) · Đối chiếu CSV QGIS 27/11, dòng 146",
+  "source": "Bãi 2 (1).csv · Dòng 12 · X (Đông), Y (Bắc)",
   "kind": "qgis",
   "comparison": {
    "e": 570619.717,
@@ -331,7 +331,7 @@ const locations={
   "n": 2394354.243,
   "lat": 21.64353561,
   "lng": 105.68415675,
-  "source": "Bãi 2.csv · Dòng 6 · X (Đông), Y (Bắc) · Đối chiếu CSV QGIS 27/11, dòng 321",
+  "source": "Bãi 2 (1).csv · Dòng 6 · X (Đông), Y (Bắc)",
   "kind": "qgis",
   "comparison": {
    "e": 570620.481,
@@ -353,7 +353,7 @@ const locations={
   "n": 2394355.816,
   "lat": 21.64354988,
   "lng": 105.68414111,
-  "source": "Bãi 2.csv · Dòng 13 · X (Đông), Y (Bắc) · Đối chiếu CSV QGIS 27/11, dòng 147",
+  "source": "Bãi 2 (1).csv · Dòng 13 · X (Đông), Y (Bắc)",
   "kind": "qgis",
   "comparison": {
    "e": 570618.282,
@@ -367,21 +367,21 @@ const locations={
   "n": 2394358.078,
   "lat": 21.64357027,
   "lng": 105.68415154,
-  "source": "Bãi 2.csv · Dòng 7 · X (Đông), Y (Bắc) · Đối chiếu CSV QGIS 27/11, dòng 322",
+  "source": "Bãi 2 (1).csv · Dòng 7 · X (Đông), Y (Bắc)",
   "kind": "qgis"
  },
  "KP1-147": {
-  "e": 570617.365,
-  "n": 2394362.345,
-  "lat": 21.64360891,
-  "lng": 105.68412562,
-  "source": "Đổ nước · Thí nghiệm đổ nước1.xls · K1-147 (9.4-14.4) · K5 (Đông), K4 (Bắc)",
-  "kind": "test",
+  "e": 570618.282,
+  "n": 2394359.92,
+  "lat": 21.64358697,
+  "lng": 105.68413438,
+  "source": "Bãi 2 (1).csv · Dòng 14 · X (Đông), Y (Bắc)",
+  "kind": "qgis",
   "comparison": {
-   "e": 570618.282,
-   "n": 2394359.92,
+   "e": 570617.365,
+   "n": 2394362.345,
    "dist": 2.5925882822739346,
-   "label": "Bãi 2.csv · Dòng 14"
+   "label": "Phiếu đổ nước và Excel tổng hợp 19/12"
   }
  },
  "KP2-147": {
@@ -407,7 +407,7 @@ const mapNotes={
 }
 const pinKind=h=>locations[h.id].kind
 let pinFilter='all'
-const mapRows=rows=>rows.filter(h=>pinFilter==='all'||pinKind(h)==='test'||(pinFilter==='matched'&&pinKind(h)==='qgis'))
+const mapRows=rows=>rows.filter(h=>pinFilter==='all'||pinKind(h)===pinFilter||(pinFilter==='matched'&&pinKind(h)!=='summary'))
 function pinComparison(p){
  const c=p.comparison
  if(!c)return ''
@@ -419,15 +419,15 @@ const callouts={
  'KP1-69':[49,69],'KP2-69':[138,68],'KT1-4':[49,173],'KP1-68':[104,252],
  'KT1-3':[165,292],'KT1-2':[55,212],'KP2-68':[220,91],'KP1-67':[287,305],
  'KT1-1':[225,250],'KP2-67':[305,121],'KP1-66':[389,332],'KP2-66':[399,178],'KP1-65':[428,233],
- 'KP1-147':[51,57],'KP2-147':[228,83],'KP2-146':[228,134],'KP1-146':[51,176],
- 'KT2-2':[51,216],'KP2-145':[228,191],'KP1-145':[51,257],'KP1-144':[228,339],
- 'KP2-144':[228,278],'KT2-1':[51,300],'KP1-143':[51,344]
+ 'KP1-147':[51,67],'KP2-147':[228,60],'KP2-146':[228,112],'KP1-146':[51,135],
+ 'KT2-2':[51,171],'KP2-145':[228,174],'KP1-145':[51,211],'KT2-1':[51,244],
+ 'KP2-144':[228,230],'KP1-144':[51,283],'KP1-143':[228,335]
 }
 function sitePlan(rows,b){
- const one=b===1,w=one?470:280,s=one?24:19
+ const one=b===1,w=one?470:280,s=one?24:16
  const pins=rows.filter(h=>h.area===b).map(h=>{
-  const p=locations[h.id],x=one?235+(p.e-570701.33)*s:140+(p.e-570619.27)*s,
-   y=one?195-(p.n-2394081.12)*s:198-(p.n-2394354.9)*s
+  const p=locations[h.id],x=one?235+(p.e-570701.33)*s:140+(p.e-570619.8)*s,
+   y=one?195-(p.n-2394081.12)*s:198-(p.n-2394352.45)*s
   const [u,v]=callouts[h.id],kt=isKT(h)
   return `<g role="button" tabindex="0" aria-label="Định vị ${h.id}" aria-pressed="${h.id===mapChoice}" class="pin-point ${pinKind(h)==='summary'?'pin-provisional':pinKind(h)==='qgis'?'pin-csv':''} ${kt?'verification':''}" data-pin="${h.id}">
    <path d="M${x} ${y}L${u} ${v}" stroke="#81999f" stroke-width="1.2"/>
@@ -453,23 +453,26 @@ function mapDetails(h){
  ${p.comparison?'<p class="pin-source">'+pinComparison(p)+'</p>':''}`
 }
 function mapPanel(all){
+ if(pinFilter==='qgis'&&!all.some(h=>pinKind(h)==='qgis'))pinFilter='all'
  const rows=mapRows(all),ns=k=>rows.filter(h=>pinKind(h)===k).length
- const counts=[[ns('test'),'phiếu thí nghiệm'],[ns('qgis'),'từ Bãi 2.csv'],[ns('summary'),'Excel tổng hợp (tạm)']].filter(([n])=>n).map(([n,label])=>n+' '+label).join(' · ')
+ const counts=[[ns('test'),'phiếu thí nghiệm'],[ns('qgis'),'từ Bãi 2 (1).csv'],[ns('summary'),'Excel tổng hợp (tạm)']].filter(([n])=>n).map(([n,label])=>n+' '+label).join(' · ')
  const h=rows.find(h=>h.id===mapChoice)||rows[0];mapChoice=h.id
  const sites=[...new Set(rows.map(h=>h.area))]
  return `<section class="panel block collar-map" aria-label="Bản đồ vị trí hố khoan">
  <div class="row"><div><h2>Vị trí hố khoan</h2><p class="sub">${scope()} · ${rows.length}/${all.length} hố · ${counts}</p></div>
- <div class="bar">${all.some(h=>pinKind(h)!=='test')?`<select id="pinExtra" aria-label="Lọc nguồn tọa độ">${[['all','Tất cả nguồn'],['matched','Phiếu + CSV'],['test','Chỉ phiếu thí nghiệm']].map(([k,l])=>'<option value="'+k+'" '+(pinFilter===k?'selected':'')+'>'+l+'</option>').join('')}</select>`:''}<select id="pinSelect" aria-label="Chọn hố trên bản đồ">${sites.map(b=>'<optgroup label="Bãi '+b+'">'+rows.filter(t=>t.area===b).map(t=>'<option '+(t.id===h.id?'selected':'')+'>'+t.id+'</option>').join('')+'</optgroup>').join('')}</select>
+ <div class="bar">${all.some(h=>pinKind(h)!=='test')?`<select id="pinExtra" aria-label="Lọc nguồn tọa độ">${[['all','Tất cả nguồn'],['matched','Phiếu + CSV'],['qgis','Chỉ CSV Bãi 2'],['test','Chỉ phiếu thí nghiệm']].map(([k,l])=>'<option value="'+k+'" '+(pinFilter===k?'selected':'')+'>'+l+'</option>').join('')}</select>`:''}<select id="pinSelect" aria-label="Chọn hố trên bản đồ">${sites.map(b=>'<optgroup label="Bãi '+b+'">'+rows.filter(t=>t.area===b).map(t=>'<option '+(t.id===h.id?'selected':'')+'>'+t.id+'</option>').join('')+'</optgroup>').join('')}</select>
  <button class="mini" id="exportPins" title="Dùng với Google Earth hoặc Google My Maps">${icon('save')}Tải KML (${rows.length} hố)</button></div></div>
  <div class="map-layout"><div class="pin-plans ${sites.length===1?'one-plan':''}">${sites.map(b=>sitePlan(rows,b)).join('')}</div>
  <div class="satellite"><iframe id="gmap" title="Google Maps · ${h.id}" src="${mapFrame(locations[h.id])}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></div>
  <div class="map-guide">${legend([['#0d8378','Khoan phụt'],['#dd8429','Kiểm tra'],['#143346','Hố đang chọn']])}<small>Google Maps · <b id="pinCaption">${h.id}</b> · Cần kết nối mạng</small></div>
- ${ns('qgis')?`<p class="pin-missing">Nhãn xanh nhạt dùng tọa độ từ Bãi 2.csv.${ns('summary')?' KP2-147 có nhãn nét đứt, tạm dùng Excel tổng hợp vì CSV thiếu mã này.':''}</p>`:''}
+ ${ns('qgis')?`<p class="pin-missing">Nhãn xanh nhạt dùng tọa độ từ Bãi 2 (1).csv.${ns('summary')?' KP2-147 có nhãn nét đứt, tạm dùng Excel tổng hợp vì CSV thiếu mã này.':''}</p>`:''}
  <div id="pinInfo" aria-live="polite">${mapDetails(h)}</div>
  <p class="pin-source"><span><strong>Theo tim tuyến COT · VN-2000, múi 3°, trục 105°.</strong> Ghim chỉ dùng để tra cứu. Cần kiểm tra mốc trắc địa trước khi định vị tại hiện trường.</span></p>
  <details class="note"><summary>Nguồn tọa độ và lưu ý khi sử dụng</summary><p>Sơ đồ từng bãi có thước tỷ lệ riêng. Chọn một hố để đổi ghim Google Maps. Nhập tệp KML vào Google Earth hoặc Google My Maps để xem tất cả các điểm đã lọc.</p>
  <p>VN-2000, múi 3°, kinh tuyến trục 105°, k₀ = 0,9999 (EPSG:5897). Chuyển sang WGS 84 bằng PROJ, phép chuyển EPSG:6960. Cả 32 đỉnh của hai tuyến trong bản vẽ DXF khớp với tệp KML tim tuyến COT ngày 26/09/2026 khi dùng hệ này. Báo cáo khảo sát ghi múi 6° cho các điểm lộ địa chất. Áp dụng múi 6° cho bảng hố khoan làm ghim lệch khoảng 719 m so với tim tuyến.</p>
- <p>Tọa độ lấy từ các phiếu Excel thí nghiệm đổ nước, trừ KP1-68 dùng phiếu ép nước. KT1-1 và KT1-2 có chênh lệch khoảng 4 m giữa hai loại phiếu. Sáu hố Bãi 2 chưa có phiếu riêng dùng Bãi 2.csv, đối chiếu tệp Toa_do_ho_khoan_COT_Nui_Phao_2026-11-27_QGIS.csv theo đúng Hole_ID sau khi chuẩn hóa KP-1- thành KP1-. KP2-147 dùng bảng tổng hợp ngày 19/12, được đánh dấu tạm. KP2-143 trong CSV là mã khác, không gán cho KP2-147.</p><p>Độ lệch giữa hai nguồn là khoảng cách phẳng tính từ tọa độ Đông và Bắc. CSV không ghi hệ quy chiếu. Tệp KML chỉ gồm các hố đang hiển thị.</p></details></section>`
+ <p>Bãi 1 và hai hố KT2-1, KT2-2 dùng phiếu đổ nước, riêng KP1-68 dùng phiếu ép nước. KT1-1 và KT1-2 chênh khoảng 4 m giữa hai loại phiếu.</p>
+ <p>Bãi 2 ưu tiên Bãi 2 (1).csv cho 8 hố trùng mã sau khi chuẩn hóa KP-1- thành KP1-. Tọa độ KP1-143 và KP1-147 lần lượt cách vị trí trên phiếu đổ nước 4,17 m và 2,59 m. Các giá trị thí nghiệm và phụt vữa vẫn theo mã hố trong hồ sơ.</p>
+ <p>CSV có 4 mã ngoài danh mục thử nghiệm gồm KP1-142, KP2-142, KP2-142.1 và KP2-143. KP2-147 tạm dùng bảng tổng hợp ngày 19/12. Không gán KP2-143 cho KP2-147.</p><p>Độ lệch là khoảng cách phẳng giữa hai nguồn tọa độ. Tệp KML chỉ gồm các hố đang hiển thị.</p></details></section>`
 }
 function pinKml(rows){
  const items=rows.map(h=>{
