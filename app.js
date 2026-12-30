@@ -93,6 +93,14 @@ function inspectionLengths(rows){
   }
  }
 }
+// Reserve the actual pinned height for keyboard focus, including wrapped navigation.
+const overviewSize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(entries=>{
+ for (const {target} of entries) {
+  if (!target.isConnected) continue
+  const key=target.matches('header')?'--nav-height':'--summary-height'
+  document.documentElement.style.setProperty(key,target.getBoundingClientRect().height+'px')
+ }
+})
 function home(){
  let a=current(),kp=a.filter(h=>!isKT(h)),gr=a.filter(h=>h.grout.length),km=sum(kp,h=>h.depth)
  
@@ -101,9 +109,12 @@ function home(){
  const chartTitle=elevations?'Cao độ miệng và đáy hố khoan':'Khối lượng theo hố khoan'
  const chartNote=elevations?'Số trên và dưới mỗi cột là cao độ miệng và đáy hố. Cao độ đáy bằng cao độ miệng trừ chiều sâu khoan, tính theo hố đứng. Nét đứt đánh dấu 52 mRL.':
   'Số liệu ngày 19/12/2026 gồm cả đoạn từ 0 m. Dấu gạch ngang chỉ hố chưa có số liệu phụt.'
- app.innerHTML=title('Tổng quan khoan phụt',areas())+'<div class="cards overview-cards">'+card('drill','Tổng số hố',a.length,'hố',kp.length+' khoan phụt · '+(a.length-kp.length)+' kiểm tra')+card('ruler','Chiều dài khoan KP',fmt(km),'m',kp.length+' hố KP · <button class="link" data-info>Đối chiếu ↗</button>')+ktLength.card+card('drop','Vữa hấp thụ',fmt(sum(gr,h=>mass(h,2)),1),'lít',gr.length+' hố có dữ liệu phụt')+card('cube','Xi măng hấp thụ',fmt(sum(gr,h=>mass(h,3))/1000),'tấn','Cập nhật 19/12/2026')+'</div>'+
+ app.innerHTML='<div class="overview-pin"><div class="shell">'+title('Tổng quan khoan phụt',areas())+'<div class="cards overview-cards">'+card('drill','Tổng số hố',a.length,'hố',kp.length+' khoan phụt · '+(a.length-kp.length)+' kiểm tra')+card('ruler','Chiều dài khoan KP',fmt(km),'m',kp.length+' hố KP · <button class="link" data-info>Đối chiếu ↗</button>')+ktLength.card+card('drop','Vữa hấp thụ',fmt(sum(gr,h=>mass(h,2)),1),'lít',gr.length+' hố có dữ liệu phụt')+card('cube','Xi măng hấp thụ',fmt(sum(gr,h=>mass(h,3))/1000),'tấn','Cập nhật 19/12/2026')+'</div></div></div><div class="shell overview-body">'+
  '<section class="panel block volumes"><div class="row"><div><h2>'+chartTitle+'</h2><p class="sub">'+scope()+' · Chọn cột để xem hồ sơ</p></div><select id="metric" aria-label="Chỉ tiêu khối lượng">'+[['rl','Cao độ (mRL)'],['kg','Xi măng (tấn)'],['l','Vữa (lít)']].map(([id,t])=>'<option value="'+id+'" '+(id===metric?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+legend([['#10877f','Khoan phụt'],['#e69a47','Kiểm tra']])+barChart(a)+'<p class="note">'+chartNote+'</p></section>'+
- '<section class="panel block"><div class="row"><h2>Danh sách hố khoan <span class="thin" id="count"></span></h2><div class="bar"><label class="search">'+icon('search')+'<input id="query" type="search" aria-label="Tìm hố" placeholder="Tìm mã hố…"></label><select id="kind" aria-label="Loại hố"><option value="">Tất cả loại hố</option><option value="KP">Khoan phụt</option><option value="KT">Kiểm tra</option></select><button id="csv" class="mini">'+icon('save')+'Xuất CSV</button></div></div><div class="tabular scroll" id="list"></div></section>'
+ '<section class="panel block"><div class="row"><h2>Danh sách hố khoan <span class="thin" id="count"></span></h2><div class="bar"><label class="search">'+icon('search')+'<input id="query" type="search" aria-label="Tìm hố" placeholder="Tìm mã hố…"></label><select id="kind" aria-label="Loại hố"><option value="">Tất cả loại hố</option><option value="KP">Khoan phụt</option><option value="KT">Kiểm tra</option></select><button id="csv" class="mini">'+icon('save')+'Xuất CSV</button></div></div><div class="tabular scroll" id="list"></div></section></div>'
+ overviewSize?.disconnect()
+ overviewSize?.observe(document.querySelector('body > header'))
+ overviewSize?.observe(app.querySelector('.overview-pin'))
  $('ktDetail').onclick=ktLength.open
  $('metric').onchange=e=>{metric=e.target.value;home()};$('kind').value=kind;$('query').value=query
  $('query').oninput=e=>{query=e.target.value;list()};$('kind').onchange=e=>{kind=e.target.value;list()};$('csv').onclick=csv;list()
