@@ -330,6 +330,7 @@ function mapPanel(rows){
  <div class="satellite"><iframe id="gmap" title="Google Maps · ${h.id}" src="${mapFrame(locations[h.id])}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></div>
  <div class="map-guide">${legend([['#0d8378','Khoan phụt'],['#dd8429','Kiểm tra'],['#143346','Hố đang chọn']])}<small>Google Maps · <b id="pinCaption">${h.id}</b> · Cần kết nối mạng</small></div>
  <div id="pinInfo" aria-live="polite">${mapDetails(h)}</div>
+ <p class="pin-source"><span><strong>Vị trí tham khảo.</strong> Cần đối chiếu ghim Google Maps với mốc trắc địa tại mỗi bãi trước khi dùng để định vị ngoài hiện trường.</span></p>
  <details class="note"><summary>Nguồn tọa độ và lưu ý khi sử dụng</summary><p>Sơ đồ từng bãi có thước tỷ lệ riêng. Chọn một hố để đổi ghim Google Maps. Nhập tệp KML vào Google Earth hoặc Google My Maps để xem tất cả các điểm đã lọc.</p>
  <p>VN-2000, múi 6°, kinh tuyến trục 105° (EPSG:3405). Chuyển sang WGS 84 bằng PROJ, phép chuyển EPSG:6960. Vị trí trên ảnh vệ tinh chỉ dùng để tra cứu.</p>
  <p>Hố KP dùng cột D và E của NP-Summary for Grouting ngày 19/12/2026, riêng KP2-146 dùng bảng QGIS ngày 27/11/2026. KT1-1 và KT1-2 dùng phiếu Lugeon do có khác biệt với phiếu đổ nước. Bốn hố KT còn lại dùng phiếu đổ nước, cột K.</p></details></section>`
