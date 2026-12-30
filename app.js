@@ -194,10 +194,7 @@ function results(){
 // All tracks share a depth scale but retain their own interval boundaries.
 function boreholeLog(h){
  const id=h.id,navy='#153347'
- if(id==='KT1-1')return `<section class="logbook block" aria-label="Biểu đồ tổng hợp KT1-1">
-  <div class="logscroll"><button type="button" class="logsheet" aria-label="Phóng to biểu đồ KT1-1" aria-pressed="false">
-  <img src="assets/kt11.webp" fetchpriority="high" alt="KT1-1 · 18 hiệp khoan, ảnh nõn, đới phong hóa, mực nước ngầm, K, LU và phụt vữa theo cao độ"></button></div>
-  <div class="logfoot row"><span>Bấm vào biểu đồ để phóng to hoặc thu nhỏ.</span><div class="links"><a href="kt1-1.html" class="link">Tra cứu ảnh nõn →</a><a class="link" href="assets/kt11.webp" download="KT1-1.webp">Tải biểu đồ ↓</a></div></div></section>`
+ if(id==='KT1-1')return kt11Log(h)
  const gr=aggregates(h),core=id==='KT1-4',last=Math.max(h.depth||0,...[...h.lu,...h.water,...gr].map(r=>r[1]))
  const scale=core?43:Math.max(25,Math.min(42,1210/last)),H=last*scale
  const rl=(a,b)=>range(h.z-a,h.z-b)+' mRL',pos=(a,b)=>'top:'+(a*scale)+'px;height:'+((b-a)*scale)+'px;'
@@ -271,6 +268,7 @@ function detail(){
  panel('Phụt vữa','Từng lần phụt · Cấp phối W:C:B:A · 19/12/2026',[...xy,'Vữa (lít)','Xi măng (kg)','kg/m','Áp suất (bar)','Cấp phối'],h.grout.map(([a,b,v,w,p,m])=>tr([...levels(a,b),fmt(v,1),fmt(w),fmt(w/(b-a)),fmt(p,1),m])))+
  (h.rock.length?panel('Đới theo hồ sơ','Ký hiệu theo bảng khoan',[...xy,'Đới'],h.rock.map(([a,b,s])=>tr([...levels(a,b),s]))):'')+
  '<p class="block">Cao độ tính theo hố đứng. '+(pic(h)?'':'Chưa có ảnh nõn trong hồ sơ này.')+'</p>'
+ if(id==='KT1-1')bindKT11(h)
  $('pick').onchange=e=>location.hash='ho/'+e.target.value
 }
 function route(){
@@ -284,17 +282,6 @@ function route(){
  document.title=(r==='ho'?selected:r==='ket-qua'?'Kết quả':'Tổng quan')+' · Khoan phụt TSF'
 }
 app.addEventListener('click',e=>{
- let sheet=e.target.closest('.logsheet')
- if(sheet){
-  let box=sheet.parentElement,old=sheet.getBoundingClientRect()
-  let x=e.detail?(e.clientX-old.left)/old.width:.5,y=e.detail?(e.clientY-old.top)/old.height:0
-  let big=sheet.classList.toggle('large')
-  sheet.setAttribute('aria-pressed',String(big))
-  sheet.setAttribute('aria-label',big?'Thu nhỏ biểu đồ KT1-1':'Phóng to biểu đồ KT1-1')
-  box.scrollLeft=Math.max(0,sheet.offsetWidth*x-box.clientWidth/2)
-  if(e.detail)window.scrollBy(0,sheet.getBoundingClientRect().top+y*sheet.offsetHeight-e.clientY)
-  return
- }
  let el=e.target.closest('[data-area],[data-id],[data-info],[data-view]')
  if(!el)return
  let d=el.dataset
