@@ -573,6 +573,20 @@ const aggregates=h=>{
  }
  return [...m.values()]
 }
+const permeabilityNames=['Thực tế không thấm','Thấm yếu','Thấm yếu','Thấm vừa','Thấm mạnh']
+const kBands=['< 1,30 × 10⁻⁵','1,30 × 10⁻⁵ đến < 3,90 × 10⁻⁵','3,90 × 10⁻⁵ đến < 1,30 × 10⁻⁴','1,30 × 10⁻⁴ đến 1,30 × 10⁻³','> 1,30 × 10⁻³']
+function permeabilityLegend(type){
+ const extra=[]
+ if(type!=='compare')extra.push([colors[5],levels[5]])
+ if(type!=='lu')extra.push([color(null),'Mất nước'])
+ const groups=permeabilityNames.map((name,i)=>
+  `<li><strong>${dot(colors[i])}${name}</strong><span class="perm-lu">${levels[i]} LU</span><span class="perm-k">${kBands[i]}</span></li>`
+ ).join('')
+ return `<div class="perm-key">
+  <div class="row"><h3>Phân loại mức độ thấm <span>· K (cm/s) và LU</span></h3>${legend(extra)}</div>
+  <ul>${groups}</ul>
+ </div>`
+}
 function profileChart(a,type){
  let W=Math.max(790,72*a.length+85),H=467,step=(W-75)/a.length,x=i=>55+(i+.5)*step,y=z=>380-5.25*z,b='',isG=type==='phut',isLu=type==='lu',both=type==='tham'
  let series=h=>isG?[aggregates(h)]:both?[h.water,h.lu]:[isLu?h.lu:h.water]
@@ -597,6 +611,7 @@ function profileChart(a,type){
     if(overlap){w/=2;left+=index*w}
     let top=y(h.z-a0),height=(a1-a0)*5.25
     let note=isG?fmt(v,1)+' lít · '+fmt(kg)+' kg':lu?fmt(v)+' LU':v===null?'Mất nước':'K = '+exp(v)+' cm/s'
+    if(!isG&&v!==null&&v!==0)note+=' · '+permeabilityNames[colors.indexOf(c)]
     b+=hit(h,range(a0,a1)+' m&#10;'+range(h.z-a0,h.z-a1)+' mRL&#10;'+note)+rect(left,top,w,height,c,1,'stroke="white" stroke-width=".65"')
     if(!both&&height>=13&&w>=25&&(isLu||isG)){
      let value=isG?fmt(v,0):fmt(v)
@@ -653,8 +668,9 @@ function results(){
  let caption=both?'Hệ số thấm K theo cao độ':isL?'Ép nước theo cao độ':isG?'Vữa hấp thụ theo đoạn':'So sánh hệ số thấm từ thí nghiệm đổ nước'
  let desc=isG?a.filter(h=>h.grout.length).length+' hố có số liệu · Tổng hợp các lần phụt cùng đoạn':isL?lu.length+' đoạn có LU · '+lu.filter(r=>r[2]<3).length+' đoạn dưới 3 LU':ar.filter(r=>r[2]!=null).length+' đoạn có K · '+ar.filter(r=>r[2]==null).length+' đoạn mất nước'+(both?' · '+lu.length+' đoạn LU quy đổi':'')
  let org=view==='original'
- let lg=isG?['< 100 lít','100 đến < 500','500 đến < 1.000','≥ 1.000']:isL?levels.map((s,i)=>s+(i===5?'':' LU')):['< 1,30 × 10⁻⁵','1,30 × 10⁻⁵ đến < 3,90 × 10⁻⁵','3,90 × 10⁻⁵ đến < 1,30 × 10⁻⁴','1,30 × 10⁻⁴ đến 1,30 × 10⁻³','> 1,30 × 10⁻³','0 LU ghi nhận']
- let lgrows=lg.map((t,i)=>[colors[i],t]);if(!isG&&!isL)lgrows.push(['black','Mất nước'])
+ const chartKey=isG?legend(['< 100 lít','100 đến < 500','500 đến < 1.000','≥ 1.000'].map((t,i)=>[colors[i],t])):permeabilityLegend(result)
+ const luInfo=isG?'':'<p class="sub"><strong>1 LU (Lugeon)</strong> tương ứng với lưu lượng nước hấp thụ 1 lít/phút cho mỗi mét chiều dài đoạn thí nghiệm ở áp lực 1 MPa (10 bar).</p>'+
+  '<p class="sub">Các khoảng LU theo quy ước của dự án, tham chiếu Phụ lục D.2 TCVN 8477. Hệ số thấm quy đổi gần đúng theo TCVN 9149:2024.</p>'
  let note=isG?'Tính cả các đoạn bắt đầu từ 0 m. Xem bản gốc để tra cấp phối và xi măng theo từng đoạn.':isL?'LU theo phiếu ép nước. Hai ô song song tại KP1-69 là các khoảng chồng lấn.':'K (cm/s) đo bằng đổ nước. '+(both?'Cột bên phải mỗi hố là K quy đổi từ ép nước theo K ≈ 1,3 × 10⁻⁵ × LU.':'Ngưỡng so sánh 3 LU tương đương 3,90 × 10⁻⁵ cm/s.')
  let cmp=a.flatMap(h=>h.water.map(([u,v,k])=>tr([link(h),range(u,v),range(h.z-u,h.z-v),fmt(v-u),'<span class="key">'+dot(color(k==null?null:k/1.3e-5))+exp(k)+'</span>',k==null?'—':fmt(k/3.9e-5)+'×'],h.id)))
  app.innerHTML=title('Kết quả tổng hợp',org?'':areas())+
@@ -662,13 +678,8 @@ function results(){
  '<section class="panel block"><div class="row"><div><h2>'+(org?({phut:'Phụt vữa · 20 hố',tham:'Thí nghiệm thấm · 24 hố','bai-1':'So sánh độ thấm · 13 hố bãi 1'})[img]:caption)+'</h2><p class="sub">'+stamp+' · '+(org?'Bấm ảnh để phóng to hoặc thu nhỏ':desc)+'</p></div><a class="btn mini" href="'+src+'" download>'+icon('save')+'Tải hình '+(img==='bai-1'?'bãi 1':'gốc')+'</a></div>'+
  (org?'<div class="imgbox"><img alt="Biểu đồ gốc '+img+'" src="'+src+'" onclick="this.parentElement.classList.toggle(\'big\')"></div>':
  legend([['#65798b','Cao độ miệng hố'],['#007c86','Mực nước ngầm'],['#b5dce9','Hố kiểm tra']])+
- profileChart(a,result)+legend(lgrows)+'<p class="note">'+note+' Nét đứt tại 52 mRL. Bấm vào cột để mở hồ sơ hố.</p>')+'</section>'+
- (!org&&result==='compare'?waterLogChart(a)+'<section class="panel block"><h2>Đối chiếu với ngưỡng 3 LU</h2><div class="scroll tabular">'+table(['Hố','Độ sâu (m)','Cao độ (mRL)','Dài (m)','K (cm/s)','K / ngưỡng'],cmp)+'</div></section>':'')+
- (!org&&!isG?'<section class="panel block"><h2>Phân loại mức độ thấm</h2>'+
-  legend(['Thực tế không thấm','Thấm yếu','Thấm yếu','Thấm vừa','Thấm mạnh'].map((name,i)=>[colors[i],name+' · '+levels[i]+' LU']))+
-  '<p class="note"><strong>1 LU (Lugeon)</strong> tương ứng với lưu lượng nước hấp thụ 1 lít/phút cho mỗi mét chiều dài đoạn thí nghiệm ở áp lực 1 MPa (10 bar).'+
-  (isL||both?' Biểu đồ dùng màu xám riêng cho kết quả 0 LU.':'')+'</p>'+
-  '<p class="sub">Các khoảng LU theo quy ước của dự án, tham chiếu Phụ lục D.2 TCVN 8477. Hệ số thấm quy đổi gần đúng theo TCVN 9149:2024.</p></section>':'')
+ profileChart(a,result)+chartKey+'<p class="note">'+note+' Nét đứt tại 52 mRL. Bấm vào cột để mở hồ sơ hố.</p>'+luInfo)+'</section>'+
+ (!org&&result==='compare'?waterLogChart(a)+'<section class="panel block"><h2>Đối chiếu với ngưỡng 3 LU</h2><div class="scroll tabular">'+table(['Hố','Độ sâu (m)','Cao độ (mRL)','Dài (m)','K (cm/s)','K / ngưỡng'],cmp)+'</div></section>':'')
 }
 // All tracks share a depth scale but retain their own interval boundaries.
 function detail(){

@@ -414,3 +414,28 @@ footer.shell{border-top:1px solid var(--line);padding:17px 0 26px;color:var(--mu
  .card-crop span{width:84px;height:104px}
  .card-crop span img{width:1260px}
 }
+
+/* Pair the K and LU ranges with the chart colors in a single key. */
+.perm-key{margin-top:14px;break-inside:avoid}
+.perm-key .row{gap:6px 18px;margin-bottom:10px}
+.perm-key h3 span{font-weight:400;color:var(--muted);font-size:13px}
+.perm-key .legend{margin:0}
+.perm-key ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:9px;background:#f7fafb}
+.perm-key li{display:grid;gap:3px;padding:10px 14px;align-content:start;font-size:13px}
+.perm-key li+li{border-left:1px solid var(--line)}
+.perm-key strong{display:flex;align-items:center;gap:8px;font-size:14px}
+.perm-key .dot{border-radius:50%}
+.perm-lu{font-weight:600;color:#334e60}
+.perm-k{color:#475f70}
+.perm-key~p.sub{font-size:12px}
+@media(max-width:1180px),print{
+ .perm-key ul{grid-template-columns:1fr}
+ .perm-key li{grid-template-columns:1.2fr 1fr 1.55fr;align-items:center;padding:7px 12px}
+ .perm-key li+li{border-left:0;border-top:1px solid var(--line)}
+}
+@media(max-width:640px){
+ .perm-key li{grid-template-columns:1fr auto;gap:2px 8px;padding:8px 10px}
+ .perm-key strong{font-size:13px}
+ .perm-k{grid-column:1/-1;padding-left:18px;font-size:12px}
+ .perm-lu{font-size:12px}
+}
