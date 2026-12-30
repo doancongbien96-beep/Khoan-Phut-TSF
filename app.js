@@ -101,176 +101,176 @@ const overviewSize = typeof ResizeObserver === 'undefined' ? null : new ResizeOb
   document.documentElement.style.setProperty(key,target.getBoundingClientRect().height+'px')
  }
 })
-// Collar locations. Easting, Northing in VN-2000 / UTM 48N (EPSG:3405).
+// Collar locations. Easting, Northing in VN-2000 / TM-3 zone 482 (EPSG:5897), checked against 32 matching DXF/KML vertices.
 // WGS 84 values precomputed offline with PROJ, EPSG operation 6960.
 const locations={
  "KP1-65": {
   "e": 570708.5516,
   "n": 2394077.6713,
-  "lat": 21.6475227,
-  "lng": 105.68523002,
-  "source": "Bảng tổng hợp 19/12 · Dòng 13"
+  "lat": 21.64103421,
+  "lng": 105.6849944,
+  "source": "Đổ nước · Thí nghiệm đổ nước Bai thi nghiệm 1(2).xls · KP1-65 · K5 (Đông), K4 (Bắc)"
  },
  "KP1-66": {
   "e": 570704.9413,
   "n": 2394079.3935,
-  "lat": 21.6475384,
-  "lng": 105.68519521,
-  "source": "Bảng tổng hợp 19/12 · Dòng 42"
+  "lat": 21.64104991,
+  "lng": 105.6849596,
+  "source": "Đổ nước · Thí nghiệm đổ nước Bai thi nghiệm 1(2).xls · K1-66 · K5 (Đông), K4 (Bắc)"
  },
  "KP2-66": {
   "e": 570707.158,
-  "n": 2394079.449,
-  "lat": 21.64753881,
-  "lng": 105.68521663,
-  "source": "Bảng tổng hợp 19/12 · Dòng 147"
+  "n": 2394079.444,
+  "lat": 21.64105028,
+  "lng": 105.68498101,
+  "source": "Đổ nước · Thí nghiệm đổ nước Bai thi nghiệm 1(2).xls · KP2-66 · K5 (Đông), K4 (Bắc)"
  },
  "KT1-1": {
-  "e": 570703.148,
-  "n": 2394080.254,
-  "lat": 21.64754625,
-  "lng": 105.68517792,
-  "source": "Phiếu Lugeon KT1-1 · H7, H8"
+  "e": 570699.527,
+  "n": 2394081.976,
+  "lat": 21.64107345,
+  "lng": 105.6849074,
+  "source": "Đổ nước · Thí nghiệm đổ nước Bai thi nghiệm 1(2).xls · KT1) · K5 (Đông), K4 (Bắc)"
  },
  "KP1-67": {
   "e": 570701.331,
-  "n": 2394081.12,
-  "lat": 21.64755414,
-  "lng": 105.68516039,
-  "source": "Bảng tổng hợp 19/12 · Dòng 137"
+  "n": 2394081.115,
+  "lat": 21.6410656,
+  "lng": 105.6849248,
+  "source": "Đổ nước · Thí nghiệm đổ nước Bai thi nghiệm 1(2).xls · KP1-67 · K5 (Đông), K4 (Bắc)"
  },
  "KP2-67": {
   "e": 570703.5478,
   "n": 2394081.1663,
-  "lat": 21.64755447,
-  "lng": 105.68518182,
-  "source": "Bảng tổng hợp 19/12 · Dòng 28"
+  "lat": 21.64106598,
+  "lng": 105.68494621,
+  "source": "Đổ nước · Thí nghiệm đổ nước Bai thi nghiệm 1(2).xls · KP2-67 · K5 (Đông), K4 (Bắc)"
  },
  "KT1-2": {
-  "e": 570699.548,
-  "n": 2394081.976,
-  "lat": 21.64756195,
-  "lng": 105.6851432,
-  "source": "Phiếu Lugeon KT1-2 · H7, H8"
+  "e": 570695.916,
+  "n": 2394083.699,
+  "lat": 21.64108916,
+  "lng": 105.68487259,
+  "source": "Đổ nước · Thí nghiệm đổ nước Bai thi nghiệm 1(2).xls · KT2 · K5 (Đông), K4 (Bắc)"
  },
  "KP1-68": {
   "e": 570697.72,
   "n": 2394082.838,
-  "lat": 21.64756981,
-  "lng": 105.68512557,
-  "source": "Bảng tổng hợp 19/12 · Dòng 35"
+  "lat": 21.64108131,
+  "lng": 105.68488999,
+  "source": "Ép nước · Lugeon - KP1-68.xls · 30-33.1 · H8 (Đông), H7 (Bắc)"
  },
  "KT1-3": {
   "e": 570698.64,
   "n": 2394082.4073,
-  "lat": 21.64756588,
-  "lng": 105.68513444,
-  "source": "Phiếu đổ nước · KT1-3 7.5-11.6 · K5, K4"
+  "lat": 21.64107738,
+  "lng": 105.68489885,
+  "source": "Đổ nước · Thí nghiệm đổ nước Bai thi nghiệm 1(2).xls · KT1-3 7.5-11.6 · K5 (Đông), K4 (Bắc)"
  },
  "KP2-68": {
-  "e": 570699.938,
-  "n": 2394082.893,
-  "lat": 21.64757021,
-  "lng": 105.68514701,
-  "source": "Bảng tổng hợp 19/12 · Dòng 127"
+  "e": 570699.937,
+  "n": 2394082.888,
+  "lat": 21.64108167,
+  "lng": 105.6849114,
+  "source": "Đổ nước · Thí nghiệm đổ nước Bai thi nghiệm 1(2).xls · KP2-68 · K5 (Đông), K4 (Bắc)"
  },
  "KT1-4": {
   "e": 570695.0189,
   "n": 2394084.1295,
-  "lat": 21.64758158,
-  "lng": 105.68509953,
-  "source": "Phiếu đổ nước · KT1-4 7.5-11.5 · K5, K4"
+  "lat": 21.64109308,
+  "lng": 105.68486395,
+  "source": "Đổ nước · Thí nghiệm đổ nước Bai thi nghiệm 1(2).xls · KT1-4 7.5-11.5 · K5 (Đông), K4 (Bắc)"
  },
  "KP1-69": {
   "e": 570694.1105,
   "n": 2394084.5601,
-  "lat": 21.64758551,
-  "lng": 105.68509076,
-  "source": "Bảng tổng hợp 19/12 · Dòng 6"
+  "lat": 21.641097,
+  "lng": 105.68485519,
+  "source": "Đổ nước · Thí nghiệm đổ nước Bai thi nghiệm 1(2).xls · KP1-69 · K5 (Đông), K4 (Bắc)"
  },
  "KP2-69": {
   "e": 570696.3272,
-  "n": 2394084.56,
-  "lat": 21.64758542,
-  "lng": 105.68511219,
-  "source": "Bảng tổng hợp 19/12 · Dòng 22"
+  "n": 2394084.6106,
+  "lat": 21.64109737,
+  "lng": 105.68487661,
+  "source": "Đổ nước · Thí nghiệm đổ nước Bai thi nghiệm 1(2).xls · KP2-69 · K5 (Đông), K4 (Bắc)"
  },
  "KP1-143": {
   "e": 570618.979,
   "n": 2394347.466,
-  "lat": 21.64996368,
-  "lng": 105.68437592,
-  "source": "Bảng tổng hợp 19/12 · Dòng 79"
+  "lat": 21.64347447,
+  "lng": 105.68414058,
+  "source": "Đổ nước · Thí nghiệm đổ nước1.xls · K1-143 (10.4-15.4) · K5 (Đông), K4 (Bắc)"
  },
  "KP1-144": {
   "e": 570619.306,
   "n": 2394351.452,
-  "lat": 21.64999968,
-  "lng": 105.68437925,
-  "source": "Bảng tổng hợp 19/12 · Dòng 52"
+  "lat": 21.64351045,
+  "lng": 105.68414391,
+  "source": "Tổng hợp · Chưa có phiếu riêng · NP-Summary for Grouting 19.12.2026(1).xls · Núi pháo - khoan phun · D52 (Đông), E52 (Bắc)"
  },
  "KT2-1": {
   "e": 570620.06,
   "n": 2394349.707,
-  "lat": 21.64998389,
-  "lng": 105.68438646,
-  "source": "Phiếu đổ nước · KT2-1 10-15 · K5, K4"
+  "lat": 21.64349466,
+  "lng": 105.68415112,
+  "source": "Đổ nước · Thí nghiệm đổ nước Bai thi nghiệm 2 KT2-1.xls · KT2-1 10-15 · K5 (Đông), K4 (Bắc)"
  },
  "KP2-144": {
   "e": 570621.175,
   "n": 2394350.44,
-  "lat": 21.64999046,
-  "lng": 105.68439727,
-  "source": "Bảng tổng hợp 19/12 · Dòng 189"
+  "lat": 21.64350124,
+  "lng": 105.68416192,
+  "source": "Tổng hợp · Chưa có phiếu riêng · NP-Summary for Grouting 19.12.2026(1).xls · Núi pháo - khoan phun · D189 (Đông), E189 (Bắc)"
  },
  "KP1-145": {
   "e": 570619.717,
   "n": 2394351.679,
-  "lat": 21.65000172,
-  "lng": 105.68438323,
-  "source": "Bảng tổng hợp 19/12 · Dòng 157"
+  "lat": 21.64351249,
+  "lng": 105.68414789,
+  "source": "Tổng hợp · Chưa có phiếu riêng · NP-Summary for Grouting 19.12.2026(1).xls · Núi pháo - khoan phun · D157 (Đông), E157 (Bắc)"
  },
  "KP2-145": {
   "e": 570620.481,
   "n": 2394353.357,
-  "lat": 21.65001685,
-  "lng": 105.68439069,
-  "source": "Bảng tổng hợp 19/12 · Dòng 115"
+  "lat": 21.64352761,
+  "lng": 105.68415534,
+  "source": "Tổng hợp · Chưa có phiếu riêng · NP-Summary for Grouting 19.12.2026(1).xls · Núi pháo - khoan phun · D115 (Đông), E115 (Bắc)"
  },
  "KT2-2": {
   "e": 570619.342,
   "n": 2394353.829,
-  "lat": 21.65002116,
-  "lng": 105.6843797,
-  "source": "Phiếu đổ nước · KT2-2 10-15 · K5, K4"
+  "lat": 21.64353192,
+  "lng": 105.68414436,
+  "source": "Đổ nước · Thí nghiệm đổ nước Bai thi nghiệm 2 KT2-2(1).xls · KT2-2 10-15 · K5 (Đông), K4 (Bắc)"
  },
  "KP1-146": {
   "e": 570618.282,
   "n": 2394355.816,
-  "lat": 21.65003915,
-  "lng": 105.68436954,
-  "source": "Bảng tổng hợp 19/12 · Dòng 67"
+  "lat": 21.64354991,
+  "lng": 105.68413421,
+  "source": "Tổng hợp · Chưa có phiếu riêng · NP-Summary for Grouting 19.12.2026(1).xls · Núi pháo - khoan phun · D67 (Đông), E67 (Bắc)"
  },
  "KP2-146": {
   "e": 570620.066,
   "n": 2394358.078,
-  "lat": 21.65005951,
-  "lng": 105.68438688,
-  "source": "Bảng tọa độ COT QGIS 27/11 · KP2-146"
+  "lat": 21.64357027,
+  "lng": 105.68415154,
+  "source": "Tổng hợp · Chưa có phiếu riêng · NP-Summary for Grouting 19.12.2026(1).xls · Núi pháo - khoan phun · D178 (Đông), E178 (Bắc)"
  },
  "KP1-147": {
   "e": 570617.365,
   "n": 2394362.345,
-  "lat": 21.65009817,
-  "lng": 105.68436096,
-  "source": "Bảng tổng hợp 19/12 · Dòng 91"
+  "lat": 21.64360891,
+  "lng": 105.68412562,
+  "source": "Đổ nước · Thí nghiệm đổ nước1.xls · K1-147 (9.4-14.4) · K5 (Đông), K4 (Bắc)"
  },
  "KP2-147": {
   "e": 570619.113,
   "n": 2394360.966,
-  "lat": 21.65008564,
-  "lng": 105.68437779,
-  "source": "Bảng tổng hợp 19/12 · Dòng 103"
+  "lat": 21.64359639,
+  "lng": 105.68414245,
+  "source": "Tổng hợp · Chưa có phiếu riêng · NP-Summary for Grouting 19.12.2026(1).xls · Núi pháo - khoan phun · D103 (Đông), E103 (Bắc)"
  }
 }
 let mapChoice='KT1-1'
@@ -278,15 +278,20 @@ const pinPair=p=>p.lat.toFixed(8)+','+p.lng.toFixed(8)
 const pinUrl=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(pinPair(p))
 const mapFrame=p=>'https://www.google.com/maps?hl=vi&q='+encodeURIComponent(pinPair(p))+'&z=19&t=k&output=embed'
 const mapNotes={
- 'KT1-1':'Dùng tọa độ trên 4 phiếu ép nước KT1. Bảng tổng hợp thiếu một chữ số ở tọa độ Đông. Phiếu đổ nước ghi vị trí khác.',
- 'KT1-2':'Dùng tọa độ trùng giữa phiếu ép nước và bảng tổng hợp. Phiếu đổ nước KT2 ghi vị trí khác.',
- 'KP2-146':'Dùng bảng tọa độ QGIS ngày 27/11 thay cho giá trị Bắc ngoài phạm vi trong bảng tổng hợp. Cần đối chiếu lại với trắc địa.'
+ 'KT1-1':'Dùng phiếu đổ nước. Phiếu ép nước ghi E 570.703,148 m, N 2.394.080,254 m, cách 4,01 m.',
+ 'KT1-2':'Dùng phiếu đổ nước. Phiếu ép nước ghi E 570.699,548 m, N 2.394.081,976 m, cách 4,02 m.',
+ 'KP1-68':'Cả 5 phiếu ép nước trùng tọa độ. Phiếu đổ nước cùng tọa độ nhưng ô D6 ghi KP2-67.',
+ 'KP1-69':'Dùng K5 và K4 của bảng tính đổ nước. Giá trị trên phiếu hiện trường và phiếu ép nước không thống nhất.',
+ 'KP2-146':'Tọa độ Bắc trên Excel là 22.394.358,078 m. Tạm bỏ chữ số 2 thừa đầu dãy, khớp bảng tọa độ Bãi 2 và QGIS ngày 27/11. Cần kiểm tra lại.'
 }
+const hasSheet=h=>!locations[h.id].source.startsWith('Tổng hợp')
+let showSummaryPins=false
+const mapRows=rows=>showSummaryPins?rows:rows.filter(hasSheet)
 // Only the text callouts are manually positioned. Points use a uniform scale in metres.
 const callouts={
- 'KP1-69':[49,69],'KP2-69':[138,68],'KT1-4':[49,173],'KP1-68':[96,216],
- 'KT1-3':[151,251],'KT1-2':[207,289],'KP2-68':[220,91],'KP1-67':[265,325],
- 'KT1-1':[326,299],'KP2-67':[305,121],'KP1-66':[389,332],'KP2-66':[399,178],'KP1-65':[428,233],
+ 'KP1-69':[49,69],'KP2-69':[138,68],'KT1-4':[49,173],'KP1-68':[104,252],
+ 'KT1-3':[165,292],'KT1-2':[55,212],'KP2-68':[220,91],'KP1-67':[287,305],
+ 'KT1-1':[225,250],'KP2-67':[305,121],'KP1-66':[389,332],'KP2-66':[399,178],'KP1-65':[428,233],
  'KP1-147':[51,57],'KP2-147':[228,83],'KP2-146':[228,134],'KP1-146':[51,176],
  'KT2-2':[51,216],'KP2-145':[228,191],'KP1-145':[228,233],'KP1-144':[51,263],
  'KP2-144':[228,280],'KT2-1':[51,303],'KP1-143':[51,344]
@@ -297,7 +302,7 @@ function sitePlan(rows,b){
   const p=locations[h.id],x=one?235+(p.e-570701.33)*s:140+(p.e-570619.27)*s,
    y=one?195-(p.n-2394081.12)*s:198-(p.n-2394354.9)*s
   const [u,v]=callouts[h.id],kt=isKT(h)
-  return `<g role="button" tabindex="0" aria-label="Định vị ${h.id}" aria-pressed="${h.id===mapChoice}" class="pin-point ${kt?'verification':''}" data-pin="${h.id}">
+  return `<g role="button" tabindex="0" aria-label="Định vị ${h.id}" aria-pressed="${h.id===mapChoice}" class="pin-point ${hasSheet(h)?'':'pin-provisional'} ${kt?'verification':''}" data-pin="${h.id}">
    <path d="M${x} ${y}L${u} ${v}" stroke="#81999f" stroke-width="1.2"/>
    <rect x="${u-38}" y="${v-14}" width="76" height="28" rx="6"/><text x="${u}" y="${v+4.5}" text-anchor="middle">${h.id}</text>
    <circle class="pin-ring" cx="${x}" cy="${y}" r="10"/><circle class="pin-dot" cx="${x}" cy="${y}" r="${one?6:4.5}"/></g>`
@@ -319,30 +324,42 @@ function mapDetails(h){
  <div class="links"><a class="link" href="#ho/${h.id}">Hồ sơ hố →</a><a href="${pinUrl(p)}" class="btn mini primary" target="_blank" rel="noopener noreferrer">Mở Google Maps ↗</a></div></div>
  <p class="pin-source">Nguồn · ${p.source}${mapNotes[h.id]?'　<span>'+mapNotes[h.id]+'</span>':''}</p>`
 }
-function mapPanel(rows){
+function mapPanel(all){
+ const rows=mapRows(all),missing=all.filter(h=>!hasSheet(h))
  const h=rows.find(h=>h.id===mapChoice)||rows[0];mapChoice=h.id
  const sites=[...new Set(rows.map(h=>h.area))]
  return `<section class="panel block collar-map" aria-label="Bản đồ vị trí hố khoan">
- <div class="row"><div><h2>Vị trí hố khoan</h2><p class="sub">${scope()} · ${rows.length} hố · Chọn mã hố để xem trên Google Maps</p></div>
- <div class="bar"><select id="pinSelect" aria-label="Chọn hố trên bản đồ">${sites.map(b=>'<optgroup label="Bãi '+b+'">'+rows.filter(t=>t.area===b).map(t=>'<option '+(t.id===h.id?'selected':'')+'>'+t.id+'</option>').join('')+'</optgroup>').join('')}</select>
+ <div class="row"><div><h2>Vị trí hố khoan</h2><p class="sub">${scope()} · ${rows.length}/${all.length} hố · ${all.length-missing.length} hố có phiếu Excel thí nghiệm riêng</p></div>
+ <div class="bar">${missing.length?`<label class="pin-extra"><input type="checkbox" id="pinExtra" ${showSummaryPins?'checked':''}> Hiện thêm ${missing.length} hố từ Excel tổng hợp</label>`:''}<select id="pinSelect" aria-label="Chọn hố trên bản đồ">${sites.map(b=>'<optgroup label="Bãi '+b+'">'+rows.filter(t=>t.area===b).map(t=>'<option '+(t.id===h.id?'selected':'')+'>'+t.id+'</option>').join('')+'</optgroup>').join('')}</select>
  <button class="mini" id="exportPins" title="Dùng với Google Earth hoặc Google My Maps">${icon('save')}Tải KML (${rows.length} hố)</button></div></div>
  <div class="map-layout"><div class="pin-plans ${sites.length===1?'one-plan':''}">${sites.map(b=>sitePlan(rows,b)).join('')}</div>
  <div class="satellite"><iframe id="gmap" title="Google Maps · ${h.id}" src="${mapFrame(locations[h.id])}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></div>
  <div class="map-guide">${legend([['#0d8378','Khoan phụt'],['#dd8429','Kiểm tra'],['#143346','Hố đang chọn']])}<small>Google Maps · <b id="pinCaption">${h.id}</b> · Cần kết nối mạng</small></div>
+ ${missing.length?`<p class="pin-missing">${showSummaryPins?'Nhãn nét đứt dùng tọa độ tạm theo bảng tổng hợp':'Chưa có phiếu riêng'} · ${missing.map(h=>h.id).join(', ')}</p>`:''}
  <div id="pinInfo" aria-live="polite">${mapDetails(h)}</div>
- <p class="pin-source"><span><strong>Vị trí tham khảo.</strong> Cần đối chiếu ghim Google Maps với mốc trắc địa tại mỗi bãi trước khi dùng để định vị ngoài hiện trường.</span></p>
+ <p class="pin-source"><span><strong>Theo tim tuyến COT · VN-2000, múi 3°, trục 105°.</strong> Ghim chỉ dùng để tra cứu. Cần kiểm tra mốc trắc địa trước khi định vị tại hiện trường.</span></p>
  <details class="note"><summary>Nguồn tọa độ và lưu ý khi sử dụng</summary><p>Sơ đồ từng bãi có thước tỷ lệ riêng. Chọn một hố để đổi ghim Google Maps. Nhập tệp KML vào Google Earth hoặc Google My Maps để xem tất cả các điểm đã lọc.</p>
- <p>VN-2000, múi 6°, kinh tuyến trục 105° (EPSG:3405). Chuyển sang WGS 84 bằng PROJ, phép chuyển EPSG:6960. Vị trí trên ảnh vệ tinh chỉ dùng để tra cứu.</p>
- <p>Hố KP dùng cột D và E của NP-Summary for Grouting ngày 19/12/2026, riêng KP2-146 dùng bảng QGIS ngày 27/11/2026. KT1-1 và KT1-2 dùng phiếu Lugeon do có khác biệt với phiếu đổ nước. Bốn hố KT còn lại dùng phiếu đổ nước, cột K.</p></details></section>`
+ <p>VN-2000, múi 3°, kinh tuyến trục 105°, k₀ = 0,9999 (EPSG:5897). Chuyển sang WGS 84 bằng PROJ, phép chuyển EPSG:6960. Cả 32 đỉnh của hai tuyến trong bản vẽ DXF khớp với tệp KML tim tuyến COT ngày 26/09/2026 khi dùng hệ này. Báo cáo khảo sát ghi múi 6° cho các điểm lộ địa chất. Áp dụng múi 6° cho bảng hố khoan làm ghim lệch khoảng 719 m so với tim tuyến.</p>
+ <p>Tọa độ lấy từ các phiếu Excel thí nghiệm đổ nước, trừ KP1-68 dùng phiếu ép nước. KT1-1 và KT1-2 có chênh lệch khoảng 4 m giữa hai loại phiếu. Bảy hố Bãi 2 chưa có phiếu riêng chỉ hiện khi chọn bổ sung từ bảng tổng hợp ngày 19/12. KP2-146 đã hiệu chỉnh chữ số thừa ở cột E, cần xác nhận lại.</p><p>Chọn mã hố để xem tên tệp, trang tính và ô ghi tọa độ. Tệp KML chỉ gồm các hố đang hiển thị.</p></details></section>`
 }
 function pinKml(rows){
  const items=rows.map(h=>{
   const p=locations[h.id],style=isKT(h)?'KT':'KP'
   return `<Placemark><name>${h.id}</name><styleUrl>#${style}</styleUrl><description>Bãi ${h.area} · Sâu ${fmt(h.depth)} m · Miệng hố ${fmt(h.z)} mRL. ${p.source}. ${mapNotes[h.id]||''}</description><Point><coordinates>${p.lng},${p.lat},0</coordinates></Point></Placemark>`
  }).join('\n')
- return `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Hạ lưu kênh COT · ${rows.length} hố</name><Style id="KP"><IconStyle><color>ff78830d</color></IconStyle></Style><Style id="KT"><IconStyle><color>ff2984dd</color></IconStyle></Style>${items}</Document></kml>`
+ return `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Hạ lưu kênh COT · ${rows.length} hố · TM-3 105°</name><description>Đối chiếu theo tim tuyến COT 26/09/2026. VN-2000 TM-3 105°, EPSG:5897 chuyển sang WGS 84. Chỉ dùng tra cứu.</description><Style id="KP"><IconStyle><color>ff78830d</color></IconStyle></Style><Style id="KT"><IconStyle><color>ff2984dd</color></IconStyle></Style>${items}</Document></kml>`
 }
-function bindMap(rows){
+function bindMap(all){
+ const rows=mapRows(all)
+ const toggle=$('pinExtra')
+ if(toggle)toggle.onchange=()=>{
+  showSummaryPins=toggle.checked
+  const panel=toggle.closest('.collar-map')
+  panel.outerHTML=mapPanel(all)
+  bindMap(all)
+  $('pinExtra').focus({preventScroll:true})
+ }
+
  const select=$('pinSelect'),frame=$('gmap')
  const show=id=>{
   const h=rows.find(h=>h.id===id)
@@ -359,7 +376,7 @@ function bindMap(rows){
  }
  $('exportPins').onclick=()=>{
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([pinKml(rows)],{type:'application/vnd.google-earth.kml+xml'}));a.download='COT-'+(area?'Bai-'+area:'Hai-bai')+'.kml'
+  a.href=URL.createObjectURL(new Blob([pinKml(rows)],{type:'application/vnd.google-earth.kml+xml'}));a.download='COT-'+(area?'Bai-'+area:'Hai-bai')+'-'+rows.length+'-TM3-105.kml'
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
  }
 }
@@ -443,6 +460,44 @@ function profileChart(a,type){
  }
  return svg(W,H,b,'Kết quả theo cao độ').replace('class="plot"','class="plot" style="min-width:'+Math.max(740,a.length*60+65)+'px"')
 }
+// Each water test keeps its measured interval. A missing K has no log position.
+function waterLogChart(rows){
+ const ref=3.9e-5
+ const samples=rows.flatMap(h=>h.water.map(([u,v,k])=>({h,u,v,k})))
+ const values=samples.map(s=>s.k).filter(k=>k>0)
+ const narrow=values.every(k=>k>=2e-5&&k<=1e-3)
+ const low=Math.min(narrow?1.8e-5:4e-7,...values.map(k=>k*.94))
+ const high=Math.max(narrow?1.12e-3:2e-3,...values.map(k=>k*1.06))
+ const x=k=>100*Math.log(k/low)/Math.log(high/low)
+ const ticks=narrow?[[2e-5,'2 × 10⁻⁵'],[ref,'3,9 × 10⁻⁵'],[1e-4,'10⁻⁴'],[3e-4,'3 × 10⁻⁴'],[1e-3,'10⁻³']]:
+  [[1e-6,'10⁻⁶'],[1e-5,'10⁻⁵'],[ref,'3,9 × 10⁻⁵'],[1e-4,'10⁻⁴'],[1e-3,'10⁻³']]
+ const scale=labels=>ticks.map(([k,label])=>`<span class="kw-tick${k===ref?' kw-ref':''}" style="left:${x(k)}%">${labels?label:''}</span>`).join('')
+ const grid=scale(false)
+ const body=samples.map(({h,u,v,k})=>{
+  const kt=isKT(h),ok=k>0,ratio=ok?fmt(k/ref)+'×':'—'
+  const deep=range(u,v),elev=range(h.z-u,h.z-v)
+  const tipText=[h.id+' · Bãi '+h.area+' · '+(kt?'Kiểm tra':'Khoan phụt'),'Độ sâu '+deep+' m','Cao độ '+elev+' mRL',ok?'K = '+exp(k)+' cm/s':'Mất nước',ok?'K / ngưỡng 3 LU = '+ratio:'Không có giá trị K','Bấm để mở hồ sơ hố'].join('&#10;')
+  const mark=ok?`<span class="kw-line" style="left:${Math.min(x(k),x(ref))}%;width:${Math.abs(x(k)-x(ref))}%"></span><span class="kw-point" style="left:${x(k)}%"></span>`:''
+  return `<a class="kw-grid kw-entry${kt?' kw-kt':''}" href="#ho/${h.id}" data-tip="${tipText}" style="--kw-color:${color(ok?k/1.3e-5:null)}">
+   <span class="kw-id">${h.id}</span><span>${deep}</span><span>${elev}</span><span>${fmt(v-u)}</span>
+   <span class="kw-track" aria-hidden="true">${grid}${mark}</span>
+   <span class="kw-value">${ok?exp(k):'Mất nước'}</span><b class="${ok&&k<ref?'kw-under':''}">${ratio}</b></a>`
+ }).join('')
+ return `<section class="panel block kw-panel" aria-labelledby="kw-heading">
+  <div class="row"><div><h2 id="kw-heading">Hệ số thấm K theo từng đoạn đổ nước</h2>
+  <p class="sub">${scope()} · ${rows.length} hố · ${values.length} đoạn có K${samples.length>values.length?' · '+(samples.length-values.length)+' đoạn mất nước':''}</p></div>
+  <strong class="kw-benchmark">3 LU ≈ 3,90 × 10⁻⁵ cm/s</strong></div>
+  <div class="kw-key"><span>Khoan phụt</span><span>Kiểm tra</span><small>Chọn một dòng để mở hồ sơ hố</small></div>
+  <div class="kw-scroll" role="region" aria-label="So sánh K trên thang logarit" tabindex="0">
+   <div class="kw-inner${narrow?'':' kw-wide'}">
+    <div class="kw-grid kw-heading"><span>Hố khoan</span><span>Độ sâu (m)</span><span>Cao độ (mRL)</span><span>Dài (m)</span><span>K (cm/s) · Thang logarit</span><span>K (cm/s)</span><span>K / ngưỡng</span></div>
+    ${body}
+    <div class="kw-grid kw-axis" aria-hidden="true"><span class="kw-track">${scale(true)}</span></div>
+   </div>
+  </div>
+ </section>`
+}
+
 function results(){
  let a=current(),isG=result==='phut',isL=result==='lu',both=result==='tham',ar=a.flatMap(h=>h.water),lu=a.flatMap(h=>h.lu)
  let img=isG?'phut':result==='compare'?'bai-1':'tham'
@@ -460,7 +515,7 @@ function results(){
  (org?'<div class="imgbox"><img alt="Biểu đồ gốc '+img+'" src="'+src+'" onclick="this.parentElement.classList.toggle(\'big\')"></div>':
  legend([['#65798b','Cao độ miệng hố'],['#007c86','Mực nước ngầm'],['#b5dce9','Hố kiểm tra']])+
  profileChart(a,result)+legend(lgrows)+'<p class="note">'+note+' Nét đứt tại 52 mRL. Bấm vào cột để mở hồ sơ hố.</p>')+'</section>'+
- (!org&&result==='compare'?'<section class="panel block"><h2>Đối chiếu với ngưỡng 3 LU</h2><div class="scroll tabular">'+table(['Hố','Độ sâu (m)','Cao độ (mRL)','Dài (m)','K (cm/s)','K / ngưỡng'],cmp)+'</div></section>':'')+
+ (!org&&result==='compare'?waterLogChart(a)+'<section class="panel block"><h2>Đối chiếu với ngưỡng 3 LU</h2><div class="scroll tabular">'+table(['Hố','Độ sâu (m)','Cao độ (mRL)','Dài (m)','K (cm/s)','K / ngưỡng'],cmp)+'</div></section>':'')+
  (!org&&!isG?'<section class="panel block"><h2>Phân loại mức độ thấm</h2>'+
   legend(['Thực tế không thấm','Thấm yếu','Thấm yếu','Thấm vừa','Thấm mạnh'].map((name,i)=>[colors[i],name+' · '+levels[i]+' LU']))+
   '<p class="note"><strong>1 LU (Lugeon)</strong> tương ứng với lưu lượng nước hấp thụ 1 lít/phút cho mỗi mét chiều dài đoạn thí nghiệm ở áp lực 1 MPa (10 bar).'+
