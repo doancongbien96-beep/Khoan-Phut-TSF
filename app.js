@@ -205,12 +205,18 @@ const locations={
   }
  },
  "KT1-3": {
-  "e": 570698.64,
-  "n": 2394082.4073,
-  "lat": 21.64107738,
-  "lng": 105.68489885,
-  "source": "Đổ nước · Thí nghiệm đổ nước Bai thi nghiệm 1(2).xls · KT1-3 7.5-11.6 · K5 (Đông), K4 (Bắc)",
-  "kind": "test"
+  "e": 570702.2398,
+  "n": 2394080.683,
+  "lat": 21.64106166,
+  "lng": 105.68493356,
+  "source": "Bảng tọa độ hố kiểm tra Bãi 1 · 30/12/2026 · X (Đông) lấy từ cột Y, Y (Bắc) lấy từ cột X",
+  "kind": "manual",
+  "comparison": {
+   "e": 570698.64,
+   "n": 2394082.4073,
+   "dist": 3.99146220442688,
+   "label": "Tọa độ cũ để đối chiếu · Phiếu đổ nước KT1-3 (K5, K4) · Không dùng cho ghim"
+  }
  },
  "KP2-68": {
   "e": 570699.937,
@@ -231,7 +237,7 @@ const locations={
   "n": 2394082.403,
   "lat": 21.64107734,
   "lng": 105.6848988,
-  "source": "Ảnh phiếu đổ nước KT1-4 · Cập nhật 30/12/2026 · Đã đổi thứ tự X và Y so với ảnh phiếu.",
+  "source": "Bảng tọa độ hố kiểm tra Bãi 1 · 30/12/2026 · X (Đông) lấy từ cột Y, Y (Bắc) lấy từ cột X",
   "kind": "manual",
   "comparison": {
    "e": 570695.0189,
@@ -404,8 +410,6 @@ const pinPair=p=>p.lat.toFixed(8)+','+p.lng.toFixed(8)
 const pinUrl=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(pinPair(p))
 const mapFrame=p=>'https://www.google.com/maps?hl=vi&q='+encodeURIComponent(pinPair(p))+'&z=19&t=k&output=embed'
 const mapNotes={
- 'KT1-4':'Tọa độ mới cách KT1-3 khoảng 0,007 m. Cần kiểm tra lại hai mốc tại hiện trường.',
- 'KT1-3':'Giữ theo phiếu đổ nước. Tọa độ cách KT1-4 khoảng 0,007 m.',
  'KT1-1':'Dùng phiếu đổ nước. Phiếu ép nước ghi E 570.703,148 m, N 2.394.080,254 m, cách 4,01 m.',
  'KT1-2':'Dùng phiếu đổ nước. Phiếu ép nước ghi E 570.699,548 m, N 2.394.081,976 m, cách 4,02 m.',
  'KP1-68':'Cả 5 phiếu ép nước trùng tọa độ. Phiếu đổ nước cùng tọa độ nhưng ô D6 ghi KP2-67.',
@@ -424,9 +428,9 @@ function pinComparison(p){
 }
 // Only the text callouts are manually positioned. Points use a uniform scale in metres.
 const callouts={
- 'KP1-69':[49,69],'KP2-69':[138,68],'KT1-4':[49,208],'KP1-68':[104,252],
- 'KT1-3':[165,292],'KT1-2':[49,163],'KP2-68':[220,91],'KP1-67':[287,305],
- 'KT1-1':[225,250],'KP2-67':[305,121],'KP1-66':[389,332],'KP2-66':[399,178],'KP1-65':[428,233],
+ 'KP1-69':[49,69],'KP2-69':[138,68],'KT1-4':[108,267],'KP1-68':[49,212],
+ 'KT1-3':[291,276],'KT1-2':[49,163],'KP2-68':[220,91],'KP1-67':[221,325],
+ 'KT1-1':[184,233],'KP2-67':[305,121],'KP1-66':[389,332],'KP2-66':[399,178],'KP1-65':[428,233],
  'KP1-147':[51,67],'KP2-147':[228,60],'KP2-146':[228,112],'KP1-146':[51,135],
  'KT2-2':[51,171],'KP2-145':[228,174],'KP1-145':[51,211],'KT2-1':[51,244],
  'KP2-144':[228,230],'KP1-144':[51,283],'KP1-143':[228,335]
@@ -451,14 +455,14 @@ function sitePlan(rows,b){
  <path d="M16 371v6h${s*2}v-6" fill="none" stroke="#486672" stroke-width="2"/><text x="${24+s*2}" y="380" font-size="13" fill="#486672">2 m</text>
  </svg>`
 }
-// The KT1-4 photo lists northing first. The dashboard and CSV use X = E and Y = N.
+// The Bãi 1 coordinate table lists northing first for KT1-3 and KT1-4. The dashboard and CSV use X = E and Y = N.
 function correctedXY(p){
  return '<b>X (Đông) '+fmt(p.e,4)+' m</b> · <b>Y (Bắc) '+fmt(p.n,3)+' m</b>'
 }
 function mapDetails(h){
  const p=locations[h.id]
  return `<div class="pin-data"><div><b>${h.id}</b><small>Bãi ${h.area} · ${isKT(h)?'Kiểm tra':'Khoan phụt'}</small></div>
- <div>${h.id==='KT1-4'?'<small>VN-2000 · Tọa độ đang dùng</small>'+correctedXY(p):'<small>VN-2000 · Đông / Bắc (m)</small><b>'+fmt(p.e,4)+'　/　'+fmt(p.n,4)+'</b>'}</div>
+ <div>${p.kind==='manual'?'<small>VN-2000 · Tọa độ đang dùng</small>'+correctedXY(p):'<small>VN-2000 · Đông / Bắc (m)</small><b>'+fmt(p.e,4)+'　/　'+fmt(p.n,4)+'</b>'}</div>
  <div><small>WGS 84 · Vĩ độ / Kinh độ</small><b>${p.lat.toFixed(8)}　/　${p.lng.toFixed(8)}</b></div>
  <div class="links"><a class="link" href="#ho/${h.id}">Hồ sơ hố →</a><a href="${pinUrl(p)}" class="btn mini primary" target="_blank" rel="noopener noreferrer">Mở Google Maps ↗</a></div></div>
  <p class="pin-source">Nguồn · ${p.source}${mapNotes[h.id]?'　<span>'+mapNotes[h.id]+'</span>':''}</p>
@@ -478,12 +482,11 @@ function mapPanel(all){
  <div class="satellite"><iframe id="gmap" title="Google Maps · ${h.id}" src="${mapFrame(locations[h.id])}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></div>
  <div class="map-guide">${legend([['#0d8378','Khoan phụt'],['#dd8429','Kiểm tra'],['#143346','Hố đang chọn']])}<small>Google Maps · <b id="pinCaption">${h.id}</b> · Cần kết nối mạng</small></div>
  ${ns('qgis')?`<p class="pin-missing">Nhãn xanh nhạt dùng tọa độ từ Bãi 2 (1).csv.${ns('summary')?' KP2-147 có nhãn nét đứt, tạm dùng Excel tổng hợp vì CSV thiếu mã này.':''}</p>`:''}
- ${ns('manual')&&rows.some(h=>h.id==='KT1-3')?'<p class="pin-missing">KT1-3 và KT1-4 cách nhau khoảng 7 mm theo tọa độ hiện có. Chọn từng nhãn để xem riêng hai hố.</p>':''}
  <div id="pinInfo" aria-live="polite">${mapDetails(h)}</div>
  <p class="pin-source"><span><strong>Theo tim tuyến COT · VN-2000, múi 3°, trục 105°.</strong> Ghim chỉ dùng để tra cứu. Cần kiểm tra mốc trắc địa trước khi định vị tại hiện trường.</span></p>
  <details class="note"><summary>Nguồn tọa độ và lưu ý khi sử dụng</summary><p>Sơ đồ từng bãi có thước tỷ lệ riêng. Chọn một hố để đổi ghim Google Maps. Nhập tệp KML vào Google Earth hoặc Google My Maps để xem tất cả các điểm đã lọc.</p>
  <p>VN-2000, múi 3°, kinh tuyến trục 105°, k₀ = 0,9999 (EPSG:5897). Chuyển sang WGS 84 bằng PROJ, phép chuyển EPSG:6960. Cả 32 đỉnh của hai tuyến trong bản vẽ DXF khớp với tệp KML tim tuyến COT ngày 26/09/2026 khi dùng hệ này. Báo cáo khảo sát ghi múi 6° cho các điểm lộ địa chất. Áp dụng múi 6° cho bảng hố khoan làm ghim lệch khoảng 719 m so với tim tuyến.</p>
- <p>KT1-4 dùng tọa độ đã đổi thứ tự hai trục trên ảnh phiếu ngày 30/12/2026. X (Đông) lấy từ dòng Y và Y (Bắc) lấy từ dòng X. KP1-68 dùng phiếu ép nước. Các hố còn lại ở Bãi 1 và hai hố KT2-1, KT2-2 dùng phiếu đổ nước. KT1-1 và KT1-2 chênh khoảng 4 m giữa hai loại phiếu.</p>
+ <p>KT1-3 và KT1-4 dùng bảng tọa độ Bãi 1 ngày 30/12/2026. X (Đông) lấy từ cột Y và Y (Bắc) lấy từ cột X. KP1-68 dùng phiếu ép nước. Các hố còn lại ở Bãi 1 và hai hố KT2-1, KT2-2 dùng phiếu đổ nước. KT1-1 và KT1-2 chênh khoảng 4 m giữa hai loại phiếu.</p>
  <p>Bãi 2 ưu tiên Bãi 2 (1).csv cho 8 hố trùng mã sau khi chuẩn hóa KP-1- thành KP1-. Tọa độ KP1-143 và KP1-147 lần lượt cách vị trí trên phiếu đổ nước 4,17 m và 2,59 m. Các giá trị thí nghiệm và phụt vữa vẫn theo mã hố trong hồ sơ.</p>
  <p>KP2-147 tạm dùng tọa độ từ bảng tổng hợp ngày 19/12.</p><p>Độ lệch là khoảng cách phẳng giữa hai nguồn tọa độ. Tệp KML chỉ gồm các hố đang hiển thị.</p></details></section>`
 }
@@ -680,7 +683,7 @@ function detail(){
  const xy=['Sâu (m)','Cao độ (mRL)']
  app.innerHTML=title('Hồ sơ '+id,sel)+'<div class="bar block">'+tag(h)+'<b>Bãi thử nghiệm '+h.area+'</b><a href="#tong-quan" class="link">Danh sách hố →</a>'+(pic(h)?'<a class="link" href="#anh/'+id+'">Ảnh nõn ('+corePhotos[id].length+') →</a>':'')+'<button class="link" onclick="window.print()">In hồ sơ</button></div>'+
  '<div class="cards">'+card('drill','Độ sâu',fmt(h.depth),'m','Miệng hố '+fmt(h.z)+' mRL')+card('drop','Mực nước ngầm',fmt(h.gw),'mRL',h.gw?'Sâu '+fmt(h.z-h.gw)+' m':'Chưa có số liệu')+card('results','LU lớn nhất',fmt(maxLU(h)),'LU',h.lu.length?h.lu.filter(r=>r[2]<3).length+'/'+h.lu.length+' đoạn dưới 3 LU':'Chưa có số liệu ép nước')+card('cube','Vữa hấp thụ',fmt(mass(h,2),1),'lít',h.grout.length?fmt(mass(h,3))+' kg xi măng':'Chưa có số liệu phụt')+'</div>'+
- (id==='KT1-4'?'<div class="pin-data block"><div><small>KT1-4 · VN-2000</small>'+correctedXY(locations[id])+'</div><div>Đã đổi thứ tự X và Y so với ảnh phiếu đổ nước. <small>'+mapNotes[id]+'</small></div></div>':'')+
+ (locations[id]?.kind==='manual'?'<div class="pin-data block"><div><small>'+id+' · VN-2000</small>'+correctedXY(locations[id])+'</div><div><small>'+locations[id].source+'</small></div></div>':'')+
  profileLog(h)+(intro?'<div class="notice">'+intro+'</div>':'')+log+
  (h.drillRuns?panel('Chiều dài khoan kiểm tra','Nhật ký Sông Đà đến 29/12/2026 · Tổng '+fmt(h.depth)+' m',['Ngày khoan',...xy,'Chiều dài đoạn (m)'],h.drillRuns.map(([day,a,b])=>tr([day+'/2026',...levels(a,b),fmt(b-a)]))):'')+
  panel('Đổ nước cột nước không đổi','K đo theo đoạn · Ngưỡng đối chiếu 3,90 × 10⁻⁵ cm/s',[...xy,'Chiều dài (m)','K (cm/s)','K / ngưỡng'],h.water.map(([a,b,v])=>tr([...levels(a,b),fmt(b-a),'<span class="key">'+dot(color(v==null?null:v/1.3e-5))+exp(v)+'</span>',v==null?'—':fmt(v/3.9e-5)+'×'])))+
