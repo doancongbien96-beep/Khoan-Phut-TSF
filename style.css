@@ -230,3 +230,32 @@ footer.shell{border-top:1px solid var(--line);padding:17px 0 26px;color:var(--mu
  .kt-live:not(.k-original) .logfoot{font-size:11px}
  .kt-live .k-focus{display:none}
 }
+
+.map-layout{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:14px;margin-top:18px}
+.pin-plans,.satellite{background:#f5fafb;border:1px solid #d8e5e8;border-radius:11px;overflow:hidden}
+.pin-plans{display:grid;align-items:center;grid-template-columns:47fr 28fr}
+.pin-plans.one-plan{grid-template-columns:1fr;justify-items:center}
+.site-plan{display:block;width:100%;max-height:415px}
+.one-plan .site-plan{height:395px}
+.plan-2:not(:first-child){border-left:2px solid #d1dfe3}
+.pin-point{cursor:pointer;outline:none;--dot:#0d8378;--txt:#05655b}
+.pin-point.verification{--dot:#dd8429;--txt:#994c04}
+.pin-point text{font:bold 13px "Segoe UI",Arial,sans-serif;fill:var(--txt)}
+.pin-point rect{fill:#fff;stroke:var(--dot)}
+.pin-dot{fill:var(--dot);stroke:#fff;stroke-width:1.4px}
+.pin-ring{fill:transparent;stroke:none}
+.pin-point:is(:hover,:focus-visible,[aria-pressed=true]) rect{fill:#143346;stroke:#143346}
+.pin-point:is(:hover,:focus-visible,[aria-pressed=true]) text{fill:#fff}
+.pin-point:is(:hover,:focus-visible,[aria-pressed=true]) .pin-ring{stroke:#143346;stroke-width:2;pointer-events:none}
+.pin-point:is(:hover,:focus-visible,[aria-pressed=true]) path{stroke:#143346;stroke-width:2}
+.satellite{position:relative;min-height:300px}
+.satellite iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.map-guide,.pin-data{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.map-guide{padding:10px 0 13px}.map-guide .legend{margin:0}
+.pin-data{background:#f3f8f8;border-radius:9px;padding:13px 16px;font-size:13px}
+.pin-data small{display:block}.pin-data>div:first-child b{font-size:17px;color:#08796e}
+.pin-source{margin-top:10px;font-size:12px}.pin-source span{color:#935311}
+.collar-map summary{cursor:pointer;color:var(--teal);font-weight:600}.collar-map details p{margin-top:6px}
+@media(max-width:1140px){.map-layout{grid-template-columns:1fr}.site-plan{max-height:378px}.satellite{min-height:330px}}
+@media(max-width:690px){.pin-plans{display:block}.site-plan,.one-plan .site-plan{height:auto;max-height:365px}.plan-2:not(:first-child){border:none;border-top:1px solid #c5d6db}.pin-data{display:grid;font-size:12px;gap:10px}.collar-map .bar{gap:7px}.collar-map select,.collar-map button{padding:8px}.pin-plans{overflow-x:auto}.plan-1{min-width:388px}.map-layout{gap:10px}.map-guide{gap:5px}}
+@media print{.satellite,.map-guide>small,.pin-data a,.collar-map details{display:none}.map-layout{display:block}.collar-map{break-before:page}.pin-plans{display:grid}}
