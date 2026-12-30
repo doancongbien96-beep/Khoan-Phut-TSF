@@ -1,0 +1,189 @@
+'use strict';
+const $=id=>document.getElementById(id),app=$('app'),tip=$('tip'),sources=$('sources');
+const paths={
+ home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ results:'M3 3v18h18 M8 16V9 M13 16V4 M18 16v-5',
+ detail:'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M7 12h10M7 16h6',
+ pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v6 M12 7v.4',
+ drill:'M4 3h16M7 3v4h10V3M10 7v11l2 3 2-3V7M10 12l4-2m-4 6 4-2M3 19h3m12 0h3',
+ ruler:'M3 16 16 3l5 5L8 21zM7 12l2 2m1-5 3 3m0-6 2 2',
+ drop:'M19 14a7 7 0 1 1-14 0c0-4 7-12 7-12s7 8 7 12M9 14q0 3 3 3',
+ cube:'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5m-9 5v10 M8 4.5l9 5',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',save:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4'
+};
+function icon(k){return '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[k]+'"/></svg>'}
+for(let i of ['home','results','detail','sourceBtn'])$(i).insertAdjacentHTML('afterbegin',icon(i==='sourceBtn'?'info':i))
+const fmt=(v,d=2)=>v==null?'—':v.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const exp=v=>v===null?'Mất nước':v===0?'0':v.toExponential(3).replace('.',',').replace(/e-(\d+)/,(_,e)=>' × 10⁻'+[...e].map(i=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[i]).join(''));
+const isKT=h=>h.id.startsWith('KT'),byId=n=>holes.find(h=>h.id===n),sum=(a,f)=>a.reduce((p,h)=>p+f(h),0),mass=(h,i)=>h.grout.length?sum(h.grout,r=>r[i]):null;
+const pic=h=>['KT1-1','KT1-4'].includes(h.id),range=(a,b)=>fmt(a)+'–'+fmt(b),tag=h=>'<span class="pill '+(isKT(h)?'kt">Kiểm tra':'">Khoan phụt')+'</span>';
+const maxLU=h=>h.lu.length?Math.max(...h.lu.map(t=>t[2])):null;
+const dot=c=>'<i class="dot" style="--c:'+c+'"></i>',colors=['#84512b','#23844f','#d5aa00','#ce570d','#c22840','#63758b'],levels=['< 1','1 đến < 3','3 đến < 10','10 đến 100','> 100','0 LU ghi nhận'],color=x=>x===null?'#111':colors[x===0?5:x<1?0:x<3?1:x<10?2:x<=100?3:4];
+let area=0,metric='kg',kind='',query='',selected='KT1-1',result='tham',view='interactive';
+const current=()=>holes.filter(h=>!area||h.area===area),scope=()=>area?'Bãi '+area:'Cả hai bãi'
+const choices=(arr,key,v)=>'<div class="tabs">'+arr.map(([id,t])=>'<button class="'+(id==v?'active':'')+'" data-'+key+'="'+id+'">'+t+'</button>').join('')+'</div>';
+const areas=()=>choices([[0,'Cả hai bãi'],[1,'Bãi 1'],[2,'Bãi 2']],'area',area);
+function title(t,right=''){return '<div class="row title"><div><div class="eyebrow">'+icon('pin')+' Núi Pháo　/　Hạ lưu kênh COT</div><h1>'+t+'</h1></div>'+right+'</div>'}
+const card=(k,t,v,u,s)=>'<div class="card"><span class="ico">'+icon(k)+'</span><h3>'+t+'</h3><strong>'+v+' <span>'+u+'</span></strong><div class="sub">'+s+'</div></div>';
+const legend=rows=>'<div class="legend">'+rows.map(([c,t])=>'<span>'+dot(c)+t+'</span>').join('')+'</div>'
+const svgText=(x,y,s,a='middle',attrs='')=>'<text x="'+x+'" y="'+y+'" font-size="12" text-anchor="'+a+'" '+attrs+'>'+s+'</text>'
+const rect=(x,y,w,h,c,r=0,attrs='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" rx="'+r+'" '+attrs+'/>'
+const line=(x,y,a,b,c='#e4ebef',dash='')=>'<path d="M'+x+' '+y+' L'+a+' '+b+'" fill="none" stroke="'+c+'" stroke-dasharray="'+dash+'"/>'
+function svg(w,h,body,label){return '<div class="scroll"><svg class="plot" role="group" aria-label="'+label+'" viewBox="0 0 '+w+' '+h+'">'+body+'</svg></div>'}
+function hit(h,info){return '<g class="hit" role="link" tabindex="0" aria-label="'+h.id+' mở hồ sơ" data-id="'+h.id+'" data-tip="'+h.id+' · Bãi '+h.area+'&#10;'+info+'">'}
+const label=(x,y,h)=>svgText(x,y,h.id,'end','transform="rotate(-39 '+x+' '+y+')" style="font-weight:'+(isKT(h)?700:500)+';fill:'+(isKT(h)?'#00796e':'#496273')+'"')
+function barChart(a){
+ const W=830,H=266,X=44,Y=200,dx=(W-X-10)/a.length
+ let b='',u=metric==='kg'?' tấn':metric==='l'?' lít':' m',fn=h=>metric==='kg'?mass(h,3)/1000:metric==='l'?mass(h,2):h.depth
+ let step=metric==='kg'?(Math.max(...a.map(fn))>5?2:1.25):metric==='l'?(area===1?2000:4000):16
+ for(let i=0;i<=4;i++){let y=Y-i*45;b+=line(X,y,W-7,y)+svgText(X-8,y+4,fmt(i*step,Number.isInteger(i*step)?0:2),'end')}
+ a.forEach((h,i)=>{
+ let x=X+(i+.5)*dx,w=Math.min(35,dx*.58),v=fn(h),hh=v/(4*step)*180,has=metric==='m'?!!h.depth:!!h.grout.length
+ b+=hit(h,(has?fmt(v,metric==='l'?1:2)+u:'Chưa có số liệu')+'&#10;Bấm để xem hồ sơ')
+ b+=rect(x-dx/2,6,dx,248,'#eaf4f4',3,'class="shade"')
+ if(has)b+=rect(x-w/2,Y-hh,w,hh,isKT(h)?'#e69a47':'#10877f',3)+svgText(x,Y-hh-6,fmt(v,metric==='l'?0:2),'middle','style="font-size:'+(a.length>15?10:11)+'px;font-weight:600"')
+ else b+=svgText(x,Y-8,'—')
+ b+=label(x+4,Y+17,h)+'</g>'
+ })
+ return svg(W,H,b,'Khối lượng theo hố khoan')
+}
+function home(){
+ let a=current(),kp=a.filter(h=>!isKT(h)),gr=a.filter(h=>h.grout.length),lu=a.flatMap(h=>h.lu),n=lu.filter(t=>t[2]<3).length,p=100*n/lu.length,unk=a.filter(h=>!h.depth).length,km=sum(kp,h=>h.depth)
+ let v=metric==='kg'?'Xi măng (tấn)':metric==='l'?'Vữa (lít)':'Độ sâu (m)'
+ app.innerHTML=title('Tổng quan khoan phụt',areas())+'<div class="cards">'+card('drill','Tổng số hố',a.length,'hố',kp.length+' khoan phụt · '+(a.length-kp.length)+' kiểm tra')+card('ruler','Chiều dài khoan KP',fmt(km),'m',kp.length+' hố KP · <button class="link" data-info>Đối chiếu ↗</button>')+card('drop','Vữa hấp thụ',fmt(sum(gr,h=>mass(h,2)),1),'lít',gr.length+' hố có dữ liệu phụt')+card('cube','Xi măng hấp thụ',fmt(sum(gr,h=>mass(h,3))/1000),'tấn','Cập nhật 19/12/2026')+'</div>'+
+ '<div class="dual"><section class="panel"><div class="row"><div><h2>Khối lượng theo hố khoan</h2><p class="sub">'+scope()+' · Chọn cột để xem hồ sơ</p></div><select id="metric" aria-label="Chỉ tiêu khối lượng">'+[['kg','Xi măng (tấn)'],['l','Vữa (lít)'],['m','Độ sâu (m)']].map(([id,t])=>'<option value="'+id+'" '+(id===metric?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+legend([['#10877f','Khoan phụt'],['#e69a47','Kiểm tra']])+barChart(a)+'<p class="note">'+(metric==='m'?'Còn '+unk+' hố chưa xác nhận chiều sâu kết thúc.':'Số liệu ngày 19/12/2026 gồm cả đoạn từ 0 m. Dấu gạch ngang chỉ hố chưa có số liệu phụt.')+'</p></section>'+
+ '<section class="panel donut"><div><h2>Kết quả ép nước</h2><p class="sub">'+lu.length+' đoạn · '+a.filter(h=>h.lu.length).length+' hố · 29/12/2026</p></div><div class="ring" style="background:conic-gradient(#10877f 0 '+p+'%,#e69a47 '+p+'% 100%)"><div><b>'+fmt(p,1)+'%</b><small>Dưới 3 LU</small></div></div><div class="stats">'+[['#10877f','< 3 LU',n],['#e69a47','≥ 3 LU',lu.length-n]].map(([c,t,k])=>'<div class="row"><span class="key">'+dot(c)+t+'</span><b>'+k+' đoạn <span class="thin"> · '+fmt(100*k/lu.length,1)+'%</span></b></div>').join('')+'<div class="row"><a class="link" href="#ket-qua/lu">Xem kết quả ép nước →</a></div></div></section></div>'+
+ '<section class="panel block"><div class="row"><h2>Danh sách hố khoan <span class="thin" id="count"></span></h2><div class="bar"><label class="search">'+icon('search')+'<input id="query" type="search" aria-label="Tìm hố" placeholder="Tìm mã hố…"></label><select id="kind" aria-label="Loại hố"><option value="">Tất cả loại hố</option><option value="KP">Khoan phụt</option><option value="KT">Kiểm tra</option></select><button id="csv" class="mini">'+icon('save')+'Xuất CSV</button></div></div><div class="tabular scroll" id="list"></div></section>'
+ $('metric').onchange=e=>{metric=e.target.value;home()};$('kind').value=kind;$('query').value=query
+ $('query').oninput=e=>{query=e.target.value;list()};$('kind').onchange=e=>{kind=e.target.value;list()};$('csv').onclick=csv;list()
+}
+function table(headers,rows){return '<table><thead><tr>'+headers.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>'}
+const tr=(cells,id)=>'<tr '+(id?'data-id="'+id+'"':'')+'>'+cells.map(t=>'<td>'+t+'</td>').join('')+'</tr>';
+const filtered=()=>current().filter(h=>h.id.startsWith(kind)&&h.id.replace('-','').includes(query.trim().toUpperCase().replace(/[- ]/g,'')))
+const link=h=>'<a class="link" href="#ho/'+h.id+'">'+h.id+'</a>';
+function list(){
+ let a=filtered();$('count').textContent=' · '+a.length+'/'+current().length+' hố'
+ $('list').innerHTML=a.length?table(['Mã hố','Khu vực','Loại hố','Sâu (m)','Miệng (mRL)','Nước ngầm (mRL)','LU lớn nhất','Vữa (lít)','Xi măng (kg)','Hồ sơ'],a.map(h=>tr([link(h),'Bãi '+h.area,tag(h),fmt(h.depth),fmt(h.z),fmt(h.gw),fmt(maxLU(h)),fmt(mass(h,2),1),fmt(mass(h,3)),pic(h)?'<span class="pill">Ảnh nõn ↗</span>':'Xem →'],h.id))):'<p style="padding:24px">Không tìm thấy hố phù hợp. Hãy đổi mã hố hoặc bộ lọc.</p>'
+}
+function csv(){
+ const rows=[['Hố','Bãi','Loại','Sâu (m)','Miệng (mRL)','Nước ngầm (mRL)','LU max','Vữa (lít)','Xi măng (kg)'],...filtered().map(h=>[h.id,h.area,isKT(h)?'Kiểm tra':'Khoan phụt',h.depth,h.z,h.gw,maxLU(h),mass(h,2),mass(h,3)])]
+ const s=rows.map(r=>r.map(x=>typeof x==='number'?String(+x.toFixed(4)).replace('.',','):x??'').join(';')).join('\r\n')
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+s],{type:'text/csv;charset=utf-8'}));a.download='COT-ho-khoan.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+const aggregates=h=>{
+ let m=new Map()
+ for(let r of h.grout){
+  const [a,b,l,kg,p,mix]=r,k=a+'-'+b
+  if(!m.has(k))m.set(k,[a,b,0,0,[],[]])
+  const x=m.get(k);x[2]+=l;x[3]+=kg
+  if(!x[4].includes(p)&&p!=null)x[4].push(p)
+  if(!x[5].includes(mix))x[5].push(mix)
+ }
+ return [...m.values()]
+}
+function profileChart(a,type){
+ let W=Math.max(790,72*a.length+85),H=467,step=(W-75)/a.length,x=i=>55+(i+.5)*step,y=z=>380-5.25*z,b='',isG=type==='phut',isLu=type==='lu',both=type==='tham'
+ let series=h=>isG?[aggregates(h)]:both?[h.water,h.lu]:[isLu?h.lu:h.water]
+ b+=rect(53,y(52),W-69,52.5,'#f1f8fa')
+ for(let t=0;t<=60;t+=10)b+=line(53,y(t),W-16,y(t))+svgText(42,y(t)+4,t,'end')
+ b+=svgText(12,19,'mRL','start')+line(53,y(52),W-16,y(52),'#456373','5 3')+svgText(42,y(52)-4,52,'end')
+ for(let i=0;i<a.length;i++){
+  let h=a[i],xx=x(i),pr=a[i-1]
+  if(isKT(h))b+=rect(xx-step*.40,23,step*.80,357,'#b5dce9',3,'opacity=".24"')
+  for(let [key,c] of [['z','#65798b'],['gw','#007c86']]){
+   if(h[key]==null)continue
+   if(pr&&pr[key]!=null&&pr.area===h.area)b+=line(x(i-1),y(pr[key]),xx,y(h[key]),c)
+   b+='<circle cx="'+xx+'" cy="'+y(h[key])+'" r="3" fill="'+c+'"/>'
+  }
+  b+=hit(h,'Miệng '+fmt(h.z)+' mRL&#10;Nước ngầm '+fmt(h.gw)+' mRL')+rect(xx-step*.46,23,step*.92,415,'#c0e4e5',3,'class="shade" style="fill-opacity:.35"')+label(xx+5,400,h)+'</g>'
+  series(h).forEach((ar,j)=>{
+   if(!ar.length&&!both)b+=svgText(xx,y(30),'—')
+   ar.forEach(([a0,a1,v,kg],index)=>{
+    let lu=isLu||both&&j===1,c=isG?colors[v<100?0:v<500?1:v<1000?2:3]:color(lu?v:v==null?null:v/1.3e-5)
+    let overlap=lu&&h.id==='KP1-69'&&index<2
+    let w=both?19:Math.min(56,step*.74),left=xx-w/2+(both?(j-.5)*23:0)
+    if(overlap){w/=2;left+=index*w}
+    let top=y(h.z-a0),height=(a1-a0)*5.25
+    let note=isG?fmt(v,1)+' lít · '+fmt(kg)+' kg':lu?fmt(v)+' LU':v===null?'Mất nước':'K = '+exp(v)+' cm/s'
+    b+=hit(h,range(a0,a1)+' m&#10;'+range(h.z-a0,h.z-a1)+' mRL&#10;'+note)+rect(left,top,w,height,c,1,'stroke="white" stroke-width=".65"')
+    if(!both&&height>=13&&w>=25&&(isLu||isG)){
+     let value=isG?fmt(v,0):fmt(v)
+     b+=svgText(left+w/2,top+height/2+3.5,value,'middle','style="font-size:'+(overlap?9:11)+'px;font-weight:600;fill:'+(c===colors[2]?'#222':'white')+'"')
+    }
+    b+='</g>'
+   })
+  })
+ }
+ return svg(W,H,b,'Kết quả theo cao độ').replace('class="plot"','class="plot" style="min-width:'+Math.max(740,a.length*60+65)+'px"')
+}
+function results(){
+ let a=current(),isG=result==='phut',isL=result==='lu',both=result==='tham',ar=a.flatMap(h=>h.water),lu=a.flatMap(h=>h.lu)
+ let img=isG?'phut':result==='compare'?'bai-1':'tham'
+ let src='assets/'+img+'.webp',stamp=isG?'19/12/2026':'29/12/2026'
+ let caption=both?'Hệ số thấm K theo cao độ':isL?'Ép nước theo cao độ':isG?'Vữa hấp thụ theo đoạn':'So sánh hệ số thấm từ thí nghiệm đổ nước'
+ let desc=isG?a.filter(h=>h.grout.length).length+' hố có số liệu · Tổng hợp các lần phụt cùng đoạn':isL?lu.length+' đoạn có LU · '+lu.filter(r=>r[2]<3).length+' đoạn dưới 3 LU':ar.filter(r=>r[2]!=null).length+' đoạn có K · '+ar.filter(r=>r[2]==null).length+' đoạn mất nước'+(both?' · '+lu.length+' đoạn LU quy đổi':'')
+ let org=view==='original'
+ let lg=isG?['< 100 lít','100 đến < 500','500 đến < 1.000','≥ 1.000']:isL?levels.map((s,i)=>s+(i===5?'':' LU')):['< 1,30 × 10⁻⁵','1,30 × 10⁻⁵ đến < 3,90 × 10⁻⁵','3,90 × 10⁻⁵ đến < 1,30 × 10⁻⁴','1,30 × 10⁻⁴ đến 1,30 × 10⁻³','> 1,30 × 10⁻³','0 LU ghi nhận']
+ let lgrows=lg.map((t,i)=>[colors[i],t]);if(!isG&&!isL)lgrows.push(['black','Mất nước'])
+ let note=isG?'Tính cả các đoạn bắt đầu từ 0 m. Xem bản gốc để tra cấp phối và xi măng theo từng đoạn.':isL?'LU theo phiếu ép nước. Hai ô song song tại KP1-69 là các khoảng chồng lấn.':'K (cm/s) đo bằng đổ nước. '+(both?'Cột bên phải mỗi hố là K quy đổi từ ép nước theo K ≈ 1,3 × 10⁻⁵ × LU.':'Ngưỡng so sánh 3 LU tương đương 3,90 × 10⁻⁵ cm/s.')
+ let cmp=a.flatMap(h=>h.water.map(([u,v,k])=>tr([link(h),range(u,v),range(h.z-u,h.z-v),fmt(v-u),'<span class="key">'+dot(color(k==null?null:k/1.3e-5))+exp(k)+'</span>',k==null?'—':fmt(k/3.9e-5)+'×'],h.id)))
+ app.innerHTML=title('Kết quả tổng hợp',org?'':areas())+
+ '<div class="row block"><div class="tabs">'+[['tham','Thấm quy đổi'],['lu','Ép nước LU'],['phut','Phụt vữa'],['compare','So sánh K']].map(([k,v])=>'<a href="#ket-qua/'+k+'" class="'+(result===k?'active':'')+'">'+v+'</a>').join('')+'</div>'+choices([['interactive','Tương tác'],['original','Hình gốc']],'view',view)+'</div>'+
+ '<section class="panel block"><div class="row"><div><h2>'+(org?({phut:'Phụt vữa · 20 hố',tham:'Thí nghiệm thấm · 24 hố','bai-1':'So sánh độ thấm · 13 hố bãi 1'})[img]:caption)+'</h2><p class="sub">'+stamp+' · '+(org?'Bấm ảnh để phóng to hoặc thu nhỏ':desc)+'</p></div><a class="btn mini" href="'+src+'" download>'+icon('save')+'Tải hình '+(img==='bai-1'?'bãi 1':'gốc')+'</a></div>'+
+ (org?'<div class="imgbox"><img alt="Biểu đồ gốc '+img+'" src="'+src+'" onclick="this.parentElement.classList.toggle(\'big\')"></div>':
+ legend([['#65798b','Cao độ miệng hố'],['#007c86','Mực nước ngầm'],['#b5dce9','Hố kiểm tra']])+
+ profileChart(a,result)+legend(lgrows)+'<p class="note">'+note+' Nét đứt tại 52 mRL. Bấm vào cột để mở hồ sơ hố.</p>')+'</section>'+
+ (!org&&result==='compare'?'<section class="panel block"><h2>Đối chiếu với ngưỡng 3 LU</h2><div class="scroll tabular">'+table(['Hố','Độ sâu (m)','Cao độ (mRL)','Dài (m)','K (cm/s)','K / ngưỡng'],cmp)+'</div></section>':'')+
+ (!org&&!isG?'<section class="panel block"><h2>Phân loại mức độ thấm</h2>'+legend([[colors[0],'Thực tế không thấm'],[colors[1],'Thấm yếu · 1 đến < 3 LU'],[colors[2],'Thấm yếu · 3 đến < 10 LU'],[colors[3],'Thấm vừa'],[colors[4],'Thấm mạnh']])+'<p class="note">Theo cách nhóm của biểu đồ dự án, tham chiếu Phụ lục D.2 TCVN 8477 và phép quy đổi trong TCVN 9149:2024.</p></section>':'')
+}
+function detail(){
+ let h=byId(selected),id=h.id,idx=holes.indexOf(h)
+ let sel='<div class="bar"><select id="pick" aria-label="Chọn hố khoan">'+[1,2].map(a=>'<optgroup label="Bãi '+a+'">'+holes.filter(e=>e.area===a).map(e=>'<option '+(e.id===id?'selected':'')+'>'+e.id+'</option>').join('')+'</optgroup>').join('')+'</select><button data-id="'+holes[(idx+holes.length-1)%holes.length].id+'" aria-label="Hố trước">←</button><button data-id="'+holes[(idx+1)%holes.length].id+'" aria-label="Hố sau">→</button></div>'
+ let log=pic(h)?'<section class="panel block"><div class="row"><div><h2>Ảnh nõn khoan</h2><p class="sub">'+(id==='KT1-1'?'7 khay · 18 hiệp · 0–25,20 m · Còn thiếu ảnh đến 33 m':'9 khay · 23 hiệp · 0–33,00 m')+'</p></div><div class="links">'+(id==='KT1-1'?'<a class="link" href="assets/kt11.webp" target="_blank">Biểu đồ tổng hợp ↗</a>':'')+'<a class="btn primary" href="'+id.toLowerCase()+'.html">Tra cứu ảnh nõn →</a></div></div><a href="'+id.toLowerCase()+'.html"><img class="heroPhoto" src="assets/'+id.toLowerCase()+'-4.webp" alt="Khay nõn thứ tư của '+id+'"></a></section>':''
+ const flags={'KP1-144':'Chiều sâu 57,50 m theo đoạn cuối. Ô tổng ghi 67,50 m, cần đối chiếu.','KP1-65':'Đoạn ép nước và phụt cuối đến 33,00 m, vượt chiều sâu khoan ghi nhận 32,20 m.','KP2-66':'Đoạn phụt cuối đến 33,00 m, vượt chiều sâu khoan ghi nhận 32,80 m.','KT1-1':'Mốc 27,30 m được dùng để nối hai đoạn LU cuối trên biểu đồ. Điểm đầu đoạn cuối trong bảng ghi 27,00 m.','KP1-69':'Hai đoạn ép nước 12–17 m và 14–19 m chồng lấn.','KT1-3':'Mực nước ngầm tạm lấy sâu 6,00 m theo bảng tính.','KT1-4':'Mực nước ngầm tạm lấy sâu 6,00 m theo bảng tính.'}
+ let intro=flags[id]||''
+ if(!h.depth)intro+=' Chưa xác nhận chiều sâu kết thúc hố. Độ sâu đổ nước cuối là '+fmt(h.water.at(-1)[1])+' m.'
+ function panel(t,desc,cols,rows){return '<section class="panel block"><h2>'+t+'</h2><p class="sub">'+desc+'</p>'+(rows.length?'<div class="scroll tabular">'+table(cols,rows)+'</div>':'<p class="note">Chưa có số liệu trong hồ sơ hiện tại.</p>')+'</section>'}
+ let levels=(a,b)=>[range(a,b),range(h.z-a,h.z-b)]
+ const xy=['Sâu (m)','Cao độ (mRL)']
+ app.innerHTML=title('Hồ sơ '+id,sel)+'<div class="bar block">'+tag(h)+'<b>Bãi thử nghiệm '+h.area+'</b><a href="#tong-quan" class="link">Danh sách hố →</a><button class="link" onclick="window.print()">In hồ sơ</button></div>'+
+ '<div class="cards">'+card('drill','Độ sâu',fmt(h.depth),'m','Miệng hố '+fmt(h.z)+' mRL')+card('drop','Mực nước ngầm',fmt(h.gw),'mRL',h.gw?'Sâu '+fmt(h.z-h.gw)+' m':'Chưa có số liệu')+card('results','LU lớn nhất',fmt(maxLU(h)),'LU',h.lu.length?h.lu.filter(r=>r[2]<3).length+'/'+h.lu.length+' đoạn dưới 3 LU':'Chưa có số liệu ép nước')+card('cube','Vữa hấp thụ',fmt(mass(h,2),1),'lít',h.grout.length?fmt(mass(h,3))+' kg xi măng':'Chưa có số liệu phụt')+'</div>'+
+ (intro?'<div class="notice">'+intro+'</div>':'')+log+
+ panel('Đổ nước cột nước không đổi','K đo theo đoạn · Ngưỡng đối chiếu 3,90 × 10⁻⁵ cm/s',[...xy,'Chiều dài (m)','K (cm/s)','K / ngưỡng'],h.water.map(([a,b,v])=>tr([...levels(a,b),fmt(b-a),'<span class="key">'+dot(color(v==null?null:v/1.3e-5))+exp(v)+'</span>',v==null?'—':fmt(v/3.9e-5)+'×'])))+
+ panel('Ép nước','Giá trị đo và K quy đổi gần đúng',[...xy,'LU','K quy đổi (cm/s)','So với 3 LU'],h.lu.map(([a,b,v])=>tr([...levels(a,b),'<span class="key">'+dot(color(v))+fmt(v)+'</span>',exp(v*1.3e-5),v<3?'Dưới ngưỡng':'Từ ngưỡng trở lên'])))+
+ panel('Phụt vữa','Từng lần phụt · Cấp phối W:C:B:A · 19/12/2026',[...xy,'Vữa (lít)','Xi măng (kg)','kg/m','Áp suất (bar)','Cấp phối'],h.grout.map(([a,b,v,w,p,m])=>tr([...levels(a,b),fmt(v,1),fmt(w),fmt(w/(b-a)),fmt(p,1),m])))+
+ (h.rock.length?panel('Đới theo hồ sơ','Ký hiệu theo bảng khoan',[...xy,'Đới'],h.rock.map(([a,b,s])=>tr([...levels(a,b),s]))):'')+
+ '<p class="block">Cao độ tính theo hố đứng. '+(pic(h)?'':'Chưa có ảnh nõn trong hồ sơ này.')+'</p>'
+ $('pick').onchange=e=>location.hash='ho/'+e.target.value
+}
+function route(){
+ let [r,k]=location.hash.slice(1).split('/')
+ let active=r==='ho'?'detail':r==='ket-qua'?'results':'home'
+ for(let i of ['home','results','detail'])$(i).classList.toggle('active',i===active)
+ tip.hidden=true
+ if(r==='ho'){if(byId(k))selected=k;detail()}
+ else if(r==='ket-qua'){result=['compare','tham','lu','phut'].includes(k)?k:'tham';results()}
+ else home()
+ document.title=(r==='ho'?selected:r==='ket-qua'?'Kết quả':'Tổng quan')+' · Khoan phụt TSF'
+}
+app.addEventListener('click',e=>{
+ let el=e.target.closest('[data-area],[data-id],[data-info],[data-view]')
+ if(!el)return
+ let d=el.dataset
+ if(d.info!=null)return sources.showModal()
+ if(d.id){location.hash='ho/'+d.id;return}
+ if(d.area!=null){area=+d.area;query=''}
+ if(d.view)view=d.view
+ route()
+})
+app.addEventListener('keydown',e=>{let t=e.target.closest('g[data-id]');if(t&&e.key==='Enter')location.hash='ho/'+t.dataset.id})
+app.addEventListener('pointermove',e=>{
+ let t=e.target.closest('[data-tip]')
+ if(!t||e.pointerType==='touch'){tip.hidden=true;return}
+ tip.textContent=t.dataset.tip;tip.hidden=false;tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-10,e.clientX+14))+'px';tip.style.top=Math.max(4,Math.min(innerHeight-tip.offsetHeight-10,e.clientY+12))+'px'
+})
+app.addEventListener('pointerleave',()=>tip.hidden=true)
+window.addEventListener('scroll',()=>tip.hidden=true,true)
+window.addEventListener('hashchange',()=>{view='interactive';route();window.scrollTo(0,0)})
+route()

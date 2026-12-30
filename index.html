@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d786b"><meta name="robots" content="noindex,nofollow">
+<title>Khoan phụt TSF · Hạ lưu kênh COT</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="shell top">
+<a class="brand" href="#tong-quan"><svg viewBox="0 0 40 42" width="39" height="41" aria-hidden="true"><path d="M1 11 20 1l19 10-19 10Z" fill="#12aa92"/><path d="M2 17.5 20 27l18-9.5v6L20 33 2 23.5Z" fill="#078075"/><path d="M2 28 20 37.5 38 28v5l-18 9-18-9Z" fill="#183b53"/></svg><span>Khoan phụt <b>TSF</b></span></a>
+<nav><a href="#tong-quan" id="home">Tổng quan</a><a href="#ket-qua" id="results">Kết quả tổng hợp</a><a href="#ho" id="detail">Hồ sơ hố khoan</a></nav>
+<button class="info" onclick="sources.showModal()" id="sourceBtn">Nguồn dữ liệu</button>
+</div></header>
+<main class="shell" id="app"></main>
+<footer class="shell"><span>Núi Pháo &nbsp; / &nbsp; Hạ lưu kênh COT &nbsp; / &nbsp; Khoan phụt thử nghiệm</span><button class="link" onclick="sources.showModal()">Ghi chú số liệu ↗</button></footer>
+<dialog id="sources"><form method="dialog"><button aria-label="Đóng">×</button></form><h2>Nguồn và phạm vi dữ liệu</h2>
+<h3>Khối lượng khoan</h3><p>Danh mục ngày 29/12/2026 có 18 hố khoan phụt (KP) và 6 hố kiểm tra (KT). Báo cáo cùng ngày ghi 826,00 m cho 18 hố KP và liệt kê 4 hố KT. Số hố trên web theo danh mục trong biểu đồ.</p>
+<p>Cộng độ sâu cuối các đoạn khoan của 18 hố KP được 824,95 m. Riêng KP1-144, ô tổng ghi 67,50 m nhưng đoạn cuối đến 57,50 m. Cộng cột tổng sẽ cho 834,95 m. Cần đối chiếu nhật ký trước khi chốt khối lượng.</p>
+<p>Chiều sâu KT1-4 lấy theo thẻ cuối. Chưa có chiều sâu kết thúc của KT1-3, KT2-1 và KT2-2 trong dữ liệu đang dùng. Độ sâu thí nghiệm cuối không được dùng thay chiều sâu khoan.</p>
+<h3>Thí nghiệm thấm · 29/12/2026</h3><p>Phiếu đổ nước hai bãi và bảng tổng hợp ngày 19/12. Các lần lặp cùng hố, khoảng và kết quả được tính một lần. Đoạn mất nước được ghi riêng. Giá trị 0 LU của KP1-68 được giữ theo bảng và tính trong nhóm dưới 3 LU.</p>
+<p>Ngưỡng so sánh 3 LU tương đương K ≈ 3,90 × 10⁻⁵ cm/s theo cách quy đổi trên biểu đồ. K đo bằng đổ nước và LU đo bằng ép nước được trình bày riêng. Tỷ lệ dưới ngưỡng tính theo số đoạn, không đại diện cho nghiệm thu cả hố.</p>
+<h3>Phụt vữa · 19/12/2026</h3><p>Bảng NP-Summary for Grouting ghi nhận 20 hố gồm 18 hố KP, KT1-1 và KT1-2. Cộng các lần phụt kể cả đoạn bắt đầu từ 0 m. Dấu gạch ngang biểu thị chưa có số liệu. Các bản vẽ gốc giữ nguyên ngày, phạm vi và chú giải.</p>
+<h3>Ảnh nõn khoan</h3><p>KT1-1 có 7 khay đến khoảng 25,20 m. KT1-4 có 9 khay đến 33,00 m. Vị trí trong mỗi rãnh là ước tính.</p></dialog>
+<div id="tip" hidden></div>
+<noscript>Hãy bật JavaScript để tra cứu số liệu.</noscript>
+<script src="data.js"></script><script src="app.js"></script>
+</body></html>
