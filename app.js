@@ -20,7 +20,7 @@ const isKT=h=>h.id.startsWith('KT'),byId=n=>holes.find(h=>h.id===n),sum=(a,f)=>a
 const pic=h=>['KT1-1','KT1-4'].includes(h.id),range=(a,b)=>fmt(a)+'–'+fmt(b),tag=h=>'<span class="pill '+(isKT(h)?'kt">Kiểm tra':'">Khoan phụt')+'</span>';
 const maxLU=h=>h.lu.length?Math.max(...h.lu.map(t=>t[2])):null;
 const dot=c=>'<i class="dot" style="--c:'+c+'"></i>',colors=['#84512b','#23844f','#d5aa00','#ce570d','#c22840','#63758b'],levels=['< 1','1 đến < 3','3 đến < 10','10 đến 100','> 100','0 LU ghi nhận'],color=x=>x===null?'#111':colors[x===0?5:x<1?0:x<3?1:x<10?2:x<=100?3:4];
-let area=0,metric='kg',kind='',query='',selected='KT1-1',result='tham',view='interactive';
+let area=0,metric='rl',kind='',query='',selected='KT1-1',result='tham',view='interactive';
 const current=()=>holes.filter(h=>!area||h.area===area),scope=()=>area?'Bãi '+area:'Cả hai bãi'
 const choices=(arr,key,v)=>'<div class="tabs">'+arr.map(([id,t])=>'<button class="'+(id==v?'active':'')+'" data-'+key+'="'+id+'">'+t+'</button>').join('')+'</div>';
 const areas=()=>choices([[0,'Cả hai bãi'],[1,'Bãi 1'],[2,'Bãi 2']],'area',area);
@@ -33,7 +33,34 @@ const line=(x,y,a,b,c='#e4ebef',dash='')=>'<path d="M'+x+' '+y+' L'+a+' '+b+'" f
 function svg(w,h,body,label){return '<div class="scroll"><svg class="plot" role="group" aria-label="'+label+'" viewBox="0 0 '+w+' '+h+'">'+body+'</svg></div>'}
 function hit(h,info){return '<g class="hit" role="link" tabindex="0" aria-label="'+h.id+' mở hồ sơ" data-id="'+h.id+'" data-tip="'+h.id+' · Bãi '+h.area+'&#10;'+info+'">'}
 const label=(x,y,h)=>svgText(x,y,h.id,'end','transform="rotate(-39 '+x+' '+y+')" style="font-weight:'+(isKT(h)?700:500)+';fill:'+(isKT(h)?'#00796e':'#496273')+'"')
+function elevationChart(rows){
+ const W=1100,H=334,left=58,right=W-54,step=(right-left)/rows.length
+ const valid=h=>Number.isFinite(h.z)&&Number.isFinite(h.depth)
+ const top=Math.max(66,...holes.filter(valid).map(h=>h.z+3))
+ const bottom=Math.min(0,...holes.filter(valid).map(h=>h.z-h.depth))
+ const y=z=>255-(z-bottom)*235/(top-bottom)
+ const number=(x,v,t)=>svgText(x,v,fmt(t),'middle','style="font-size:11.5px;font-weight:600;fill:#40586a;paint-order:stroke;stroke:white;stroke-width:3"')
+ let b=svgText(15,138,'Cao độ (mRL)','middle','transform="rotate(-90 15 138)" style="font-weight:600"')
+ for(let z=Math.ceil(bottom/10)*10;z<=top;z+=10){
+  b+=line(left,y(z),right,y(z),z===0?'#c3d0d6':'#e4ebef')+svgText(left-9,y(z)+4,z,'end')
+ }
+ rows.forEach((h,i)=>{
+  const x=left+(i+.5)*step,w=Math.min(36,step*.56)
+  const info=valid(h)?'Miệng hố '+fmt(h.z)+' mRL&#10;Đáy hố '+fmt(h.z-h.depth)+' mRL&#10;Độ sâu '+fmt(h.depth)+' m':'Thiếu cao độ hoặc độ sâu'
+  b+=hit(h,info)+rect(x-step/2,1,step,H-5,'#eaf4f4',3,'class="shade"')
+  if(valid(h)){
+   const base=h.z-h.depth
+   b+=rect(x-w/2,y(h.z),w,y(base)-y(h.z),isKT(h)?'#e69a47':'#10877f',2)
+   b+=number(x,y(h.z)-6,h.z)+number(x,y(base)+14,base)
+  }else b+=svgText(x,y(30),'—')
+  b+=label(x+4,y(bottom)+30,h)+'</g>'
+ })
+ const ref=y(52)
+ b+='<g pointer-events="none">'+line(left,ref,right,ref,'#fff')+line(left,ref,right,ref,'#334c61','5 3')+svgText(right+4,ref+4,'52 mRL','start','style="font-size:11px;font-weight:600;fill:#334c61"')+'</g>'
+ return svg(W,H,b,'Cao độ miệng và đáy hố khoan (mRL)')
+}
 function barChart(a){
+ if(metric==='rl')return elevationChart(a)
  const W=1100,H=266,X=44,Y=200,dx=(W-X-10)/a.length
  let b='',u=metric==='kg'?' tấn':metric==='l'?' lít':' m',fn=h=>metric==='kg'?mass(h,3)/1000:metric==='l'?mass(h,2):h.depth
  let step=metric==='kg'?(Math.max(...a.map(fn))>5?2:1.25):metric==='l'?(area===1?2000:4000):16
@@ -70,8 +97,12 @@ function home(){
  let a=current(),kp=a.filter(h=>!isKT(h)),gr=a.filter(h=>h.grout.length),unk=a.filter(h=>!h.depth).length,km=sum(kp,h=>h.depth)
  
  const ktLength=inspectionLengths(a)
+ const elevations=metric==='rl'
+ const chartTitle=elevations?'Cao độ miệng và đáy hố khoan':'Khối lượng theo hố khoan'
+ const chartNote=elevations?'Số trên và dưới mỗi cột là cao độ miệng và đáy hố. Cao độ đáy bằng cao độ miệng trừ chiều sâu khoan, tính theo hố đứng. Nét đứt đánh dấu 52 mRL.':
+  metric==='m'?(unk?'Còn '+unk+' hố chưa xác nhận chiều sâu kết thúc.':'Chiều dài khoan KT theo nhật ký Sông Đà đến 29/12/2026. Chọn cột để xem từng hố.'):'Số liệu ngày 19/12/2026 gồm cả đoạn từ 0 m. Dấu gạch ngang chỉ hố chưa có số liệu phụt.'
  app.innerHTML=title('Tổng quan khoan phụt',areas())+'<div class="cards overview-cards">'+card('drill','Tổng số hố',a.length,'hố',kp.length+' khoan phụt · '+(a.length-kp.length)+' kiểm tra')+card('ruler','Chiều dài khoan KP',fmt(km),'m',kp.length+' hố KP · <button class="link" data-info>Đối chiếu ↗</button>')+ktLength.card+card('drop','Vữa hấp thụ',fmt(sum(gr,h=>mass(h,2)),1),'lít',gr.length+' hố có dữ liệu phụt')+card('cube','Xi măng hấp thụ',fmt(sum(gr,h=>mass(h,3))/1000),'tấn','Cập nhật 19/12/2026')+'</div>'+
- '<section class="panel block volumes"><div class="row"><div><h2>Khối lượng theo hố khoan</h2><p class="sub">'+scope()+' · Chọn cột để xem hồ sơ</p></div><select id="metric" aria-label="Chỉ tiêu khối lượng">'+[['kg','Xi măng (tấn)'],['l','Vữa (lít)'],['m','Độ sâu (m)']].map(([id,t])=>'<option value="'+id+'" '+(id===metric?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+legend([['#10877f','Khoan phụt'],['#e69a47','Kiểm tra']])+barChart(a)+'<p class="note">'+(metric==='m'?(unk?'Còn '+unk+' hố chưa xác nhận chiều sâu kết thúc.':'Chiều dài khoan KT theo nhật ký Sông Đà đến 29/12/2026. Chọn cột để xem từng hố.'):'Số liệu ngày 19/12/2026 gồm cả đoạn từ 0 m. Dấu gạch ngang chỉ hố chưa có số liệu phụt.')+'</p></section>'+
+ '<section class="panel block volumes"><div class="row"><div><h2>'+chartTitle+'</h2><p class="sub">'+scope()+' · Chọn cột để xem hồ sơ</p></div><select id="metric" aria-label="Chỉ tiêu khối lượng">'+[['rl','Cao độ (mRL)'],['m','Độ sâu (m)'],['kg','Xi măng (tấn)'],['l','Vữa (lít)']].map(([id,t])=>'<option value="'+id+'" '+(id===metric?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+legend([['#10877f','Khoan phụt'],['#e69a47','Kiểm tra']])+barChart(a)+'<p class="note">'+chartNote+'</p></section>'+
  '<section class="panel block"><div class="row"><h2>Danh sách hố khoan <span class="thin" id="count"></span></h2><div class="bar"><label class="search">'+icon('search')+'<input id="query" type="search" aria-label="Tìm hố" placeholder="Tìm mã hố…"></label><select id="kind" aria-label="Loại hố"><option value="">Tất cả loại hố</option><option value="KP">Khoan phụt</option><option value="KT">Kiểm tra</option></select><button id="csv" class="mini">'+icon('save')+'Xuất CSV</button></div></div><div class="tabular scroll" id="list"></div></section>'
  $('ktDetail').onclick=ktLength.open
  $('metric').onchange=e=>{metric=e.target.value;home()};$('kind').value=kind;$('query').value=query
