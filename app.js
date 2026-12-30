@@ -231,13 +231,13 @@ const locations={
   "n": 2394082.403,
   "lat": 21.64107734,
   "lng": 105.6848988,
-  "source": "Tọa độ cập nhật ngày 30/12/2026 · X (Đông), Y (Bắc)",
+  "source": "Ảnh phiếu đổ nước KT1-4 · Cập nhật 30/12/2026 · Đã đổi thứ tự X và Y so với ảnh phiếu.",
   "kind": "manual",
   "comparison": {
    "e": 570695.0189,
    "n": 2394084.1295,
    "dist": 4.006574908727669,
-   "label": "Phiếu đổ nước KT1-4 · K5, K4"
+   "label": "Tọa độ cũ để đối chiếu · KT1-4 (K5, K4) · Không dùng cho ghim"
   }
  },
  "KP1-69": {
@@ -451,10 +451,14 @@ function sitePlan(rows,b){
  <path d="M16 371v6h${s*2}v-6" fill="none" stroke="#486672" stroke-width="2"/><text x="${24+s*2}" y="380" font-size="13" fill="#486672">2 m</text>
  </svg>`
 }
+// The KT1-4 photo lists northing first. The dashboard and CSV use X = E and Y = N.
+function correctedXY(p){
+ return '<b>X (Đông) '+fmt(p.e,4)+' m</b> · <b>Y (Bắc) '+fmt(p.n,3)+' m</b>'
+}
 function mapDetails(h){
  const p=locations[h.id]
  return `<div class="pin-data"><div><b>${h.id}</b><small>Bãi ${h.area} · ${isKT(h)?'Kiểm tra':'Khoan phụt'}</small></div>
- <div><small>VN-2000 · Đông / Bắc (m)</small><b>${fmt(p.e,4)}　/　${fmt(p.n,4)}</b></div>
+ <div>${h.id==='KT1-4'?'<small>VN-2000 · Tọa độ đang dùng</small>'+correctedXY(p):'<small>VN-2000 · Đông / Bắc (m)</small><b>'+fmt(p.e,4)+'　/　'+fmt(p.n,4)+'</b>'}</div>
  <div><small>WGS 84 · Vĩ độ / Kinh độ</small><b>${p.lat.toFixed(8)}　/　${p.lng.toFixed(8)}</b></div>
  <div class="links"><a class="link" href="#ho/${h.id}">Hồ sơ hố →</a><a href="${pinUrl(p)}" class="btn mini primary" target="_blank" rel="noopener noreferrer">Mở Google Maps ↗</a></div></div>
  <p class="pin-source">Nguồn · ${p.source}${mapNotes[h.id]?'　<span>'+mapNotes[h.id]+'</span>':''}</p>
@@ -479,7 +483,7 @@ function mapPanel(all){
  <p class="pin-source"><span><strong>Theo tim tuyến COT · VN-2000, múi 3°, trục 105°.</strong> Ghim chỉ dùng để tra cứu. Cần kiểm tra mốc trắc địa trước khi định vị tại hiện trường.</span></p>
  <details class="note"><summary>Nguồn tọa độ và lưu ý khi sử dụng</summary><p>Sơ đồ từng bãi có thước tỷ lệ riêng. Chọn một hố để đổi ghim Google Maps. Nhập tệp KML vào Google Earth hoặc Google My Maps để xem tất cả các điểm đã lọc.</p>
  <p>VN-2000, múi 3°, kinh tuyến trục 105°, k₀ = 0,9999 (EPSG:5897). Chuyển sang WGS 84 bằng PROJ, phép chuyển EPSG:6960. Cả 32 đỉnh của hai tuyến trong bản vẽ DXF khớp với tệp KML tim tuyến COT ngày 26/09/2026 khi dùng hệ này. Báo cáo khảo sát ghi múi 6° cho các điểm lộ địa chất. Áp dụng múi 6° cho bảng hố khoan làm ghim lệch khoảng 719 m so với tim tuyến.</p>
- <p>KT1-4 dùng tọa độ cập nhật ngày 30/12/2026. KP1-68 dùng phiếu ép nước. Các hố còn lại ở Bãi 1 và hai hố KT2-1, KT2-2 dùng phiếu đổ nước. KT1-1 và KT1-2 chênh khoảng 4 m giữa hai loại phiếu.</p>
+ <p>KT1-4 dùng tọa độ đã đổi thứ tự hai trục trên ảnh phiếu ngày 30/12/2026. X (Đông) lấy từ dòng Y và Y (Bắc) lấy từ dòng X. KP1-68 dùng phiếu ép nước. Các hố còn lại ở Bãi 1 và hai hố KT2-1, KT2-2 dùng phiếu đổ nước. KT1-1 và KT1-2 chênh khoảng 4 m giữa hai loại phiếu.</p>
  <p>Bãi 2 ưu tiên Bãi 2 (1).csv cho 8 hố trùng mã sau khi chuẩn hóa KP-1- thành KP1-. Tọa độ KP1-143 và KP1-147 lần lượt cách vị trí trên phiếu đổ nước 4,17 m và 2,59 m. Các giá trị thí nghiệm và phụt vữa vẫn theo mã hố trong hồ sơ.</p>
  <p>KP2-147 tạm dùng tọa độ từ bảng tổng hợp ngày 19/12.</p><p>Độ lệch là khoảng cách phẳng giữa hai nguồn tọa độ. Tệp KML chỉ gồm các hố đang hiển thị.</p></details></section>`
 }
@@ -676,6 +680,7 @@ function detail(){
  const xy=['Sâu (m)','Cao độ (mRL)']
  app.innerHTML=title('Hồ sơ '+id,sel)+'<div class="bar block">'+tag(h)+'<b>Bãi thử nghiệm '+h.area+'</b><a href="#tong-quan" class="link">Danh sách hố →</a>'+(pic(h)?'<a class="link" href="#anh/'+id+'">Ảnh nõn ('+corePhotos[id].length+') →</a>':'')+'<button class="link" onclick="window.print()">In hồ sơ</button></div>'+
  '<div class="cards">'+card('drill','Độ sâu',fmt(h.depth),'m','Miệng hố '+fmt(h.z)+' mRL')+card('drop','Mực nước ngầm',fmt(h.gw),'mRL',h.gw?'Sâu '+fmt(h.z-h.gw)+' m':'Chưa có số liệu')+card('results','LU lớn nhất',fmt(maxLU(h)),'LU',h.lu.length?h.lu.filter(r=>r[2]<3).length+'/'+h.lu.length+' đoạn dưới 3 LU':'Chưa có số liệu ép nước')+card('cube','Vữa hấp thụ',fmt(mass(h,2),1),'lít',h.grout.length?fmt(mass(h,3))+' kg xi măng':'Chưa có số liệu phụt')+'</div>'+
+ (id==='KT1-4'?'<div class="pin-data block"><div><small>KT1-4 · VN-2000</small>'+correctedXY(locations[id])+'</div><div>Đã đổi thứ tự X và Y so với ảnh phiếu đổ nước. <small>'+mapNotes[id]+'</small></div></div>':'')+
  profileLog(h)+(intro?'<div class="notice">'+intro+'</div>':'')+log+
  (h.drillRuns?panel('Chiều dài khoan kiểm tra','Nhật ký Sông Đà đến 29/12/2026 · Tổng '+fmt(h.depth)+' m',['Ngày khoan',...xy,'Chiều dài đoạn (m)'],h.drillRuns.map(([day,a,b])=>tr([day+'/2026',...levels(a,b),fmt(b-a)]))):'')+
  panel('Đổ nước cột nước không đổi','K đo theo đoạn · Ngưỡng đối chiếu 3,90 × 10⁻⁵ cm/s',[...xy,'Chiều dài (m)','K (cm/s)','K / ngưỡng'],h.water.map(([a,b,v])=>tr([...levels(a,b),fmt(b-a),'<span class="key">'+dot(color(v==null?null:v/1.3e-5))+exp(v)+'</span>',v==null?'—':fmt(v/3.9e-5)+'×'])))+
