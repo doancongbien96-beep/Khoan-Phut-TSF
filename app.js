@@ -50,7 +50,7 @@ function barChart(a){
 }
 function home(){
  let a=current(),kp=a.filter(h=>!isKT(h)),gr=a.filter(h=>h.grout.length),lu=a.flatMap(h=>h.lu),n=lu.filter(t=>t[2]<3).length,p=100*n/lu.length,unk=a.filter(h=>!h.depth).length,km=sum(kp,h=>h.depth)
- let v=metric==='kg'?'Xi măng (tấn)':metric==='l'?'Vữa (lít)':'Độ sâu (m)'
+ 
  app.innerHTML=title('Tổng quan khoan phụt',areas())+'<div class="cards">'+card('drill','Tổng số hố',a.length,'hố',kp.length+' khoan phụt · '+(a.length-kp.length)+' kiểm tra')+card('ruler','Chiều dài khoan KP',fmt(km),'m',kp.length+' hố KP · <button class="link" data-info>Đối chiếu ↗</button>')+card('drop','Vữa hấp thụ',fmt(sum(gr,h=>mass(h,2)),1),'lít',gr.length+' hố có dữ liệu phụt')+card('cube','Xi măng hấp thụ',fmt(sum(gr,h=>mass(h,3))/1000),'tấn','Cập nhật 19/12/2026')+'</div>'+
  '<div class="dual"><section class="panel"><div class="row"><div><h2>Khối lượng theo hố khoan</h2><p class="sub">'+scope()+' · Chọn cột để xem hồ sơ</p></div><select id="metric" aria-label="Chỉ tiêu khối lượng">'+[['kg','Xi măng (tấn)'],['l','Vữa (lít)'],['m','Độ sâu (m)']].map(([id,t])=>'<option value="'+id+'" '+(id===metric?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+legend([['#10877f','Khoan phụt'],['#e69a47','Kiểm tra']])+barChart(a)+'<p class="note">'+(metric==='m'?'Còn '+unk+' hố chưa xác nhận chiều sâu kết thúc.':'Số liệu ngày 19/12/2026 gồm cả đoạn từ 0 m. Dấu gạch ngang chỉ hố chưa có số liệu phụt.')+'</p></section>'+
  '<section class="panel donut"><div><h2>Kết quả ép nước</h2><p class="sub">'+lu.length+' đoạn · '+a.filter(h=>h.lu.length).length+' hố · 29/12/2026</p></div><div class="ring" style="background:conic-gradient(#10877f 0 '+p+'%,#e69a47 '+p+'% 100%)"><div><b>'+fmt(p,1)+'%</b><small>Dưới 3 LU</small></div></div><div class="stats">'+[['#10877f','< 3 LU',n],['#e69a47','≥ 3 LU',lu.length-n]].map(([c,t,k])=>'<div class="row"><span class="key">'+dot(c)+t+'</span><b>'+k+' đoạn <span class="thin"> · '+fmt(100*k/lu.length,1)+'%</span></b></div>').join('')+'<div class="row"><a class="link" href="#ket-qua/lu">Xem kết quả ép nước →</a></div></div></section></div>'+
@@ -173,7 +173,7 @@ app.addEventListener('click',e=>{
  let d=el.dataset
  if(d.info!=null)return sources.showModal()
  if(d.id){location.hash='ho/'+d.id;return}
- if(d.area!=null){area=+d.area;query=''}
+ if(d.area!=null){area=+d.area;query='';kind=''}
  if(d.view)view=d.view
  route()
 })
