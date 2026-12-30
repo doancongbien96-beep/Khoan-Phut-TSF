@@ -303,3 +303,8 @@ footer.shell{border-top:1px solid var(--line);padding:17px 0 26px;color:var(--mu
 .pin-extra input{accent-color:var(--teal);width:16px;height:16px}
 .pin-missing{font-size:12px;margin:0 0 10px}
 .pin-provisional rect{stroke-dasharray:4 3;stroke-width:1.5}
+
+.pin-csv:not(:hover):not(:focus-visible):not([aria-pressed=true]) rect{fill:#d6f0f9;stroke:#437d94}
+.pin-csv:not(:hover):not(:focus-visible):not([aria-pressed=true]) text{fill:#164e65}
+.pin-provisional rect{stroke-dasharray:4 3;stroke-width:1.6}
+.collar-map .pin-source{overflow-wrap:anywhere}
