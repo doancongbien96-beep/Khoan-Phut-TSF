@@ -3,12 +3,12 @@ function profileData(h){
  const first=h.id==='KT1-1',photo=pic(h),journal=!photo&&!!h.drillRuns
  let core=[],offsets=[],heights=[]
  if(first){
- core=[[0, 1.3, "CW?", "Màu nâu đỏ, bở rời. Có thể có lớp phủ."], [1.3, 2.4, "CW–HW", "Nâu đỏ, nhiều cục và đoạn dạng trụ."], [2.4, 4, "CW–HW", "Vật liệu xám nâu xen mảnh hạt thô."], [4, 5.6, "CW–HW", "Nhiều mảnh ngắn, nền xám và nâu."], [5.6, 7, "CW–HW", "Xen đoạn trụ màu be và vật liệu rời."], [7, 8, "CW–HW", "Dạng trụ, có vết nứt ngang."], [8, 9.3, "CW–HW", "Mẫu vàng nâu, có vùng rời vụn."], [9.3, 11, "CW–HW", "Xám be, có các đoạn hình trụ dài."], [11, 11.8, "CW–HW", "Nõn nâu chuyển sang đá hạt rõ ở cuối hiệp."], [11.8, 13.25, "SW", "Chuyển sang granit đốm, vài mặt tách xiên."], [13.25, 14.55, "MW–SW", "Nhiều đoạn ngắn và vết ố nâu quanh 13,3–13,6 m."], [14.55, 16, "SW–UW", "Đoạn dài, ít mặt tách rõ."], [16, 17.6, "SW–UW", "Nõn dài, đá xám trắng có vệt mảnh."], [17.6, 19, "SW", "Vết ố cục bộ và một đoạn ngắn cuối hàng."], [19, 20.7, "SW–UW", "Nõn dài, có vệt trắng mảnh ở cuối hàng 19–20 m."], [20.7, 22, "MW–SW", "Cụm mảnh ngắn, ố nâu quanh 21,3 m."], [22, 23.5, "SW–UW", "Hai đoạn dài chiếm phần lớn hiệp."], [23.5, 25.2, "SW", "Có vệt ố nâu và mặt tách gần đầu hiệp."]]
+ core=[[0, 1.3, "Màu nâu đỏ, bở rời."], [1.3, 2.4, "Nâu đỏ, nhiều cục và đoạn dạng trụ."], [2.4, 4, "Vật liệu xám nâu xen mảnh hạt thô."], [4, 5.6, "Nhiều mảnh ngắn, nền xám và nâu."], [5.6, 7, "Xen đoạn trụ màu be và vật liệu rời."], [7, 8, "Dạng trụ, có vết nứt ngang."], [8, 9.3, "Mẫu vàng nâu, có vùng rời vụn."], [9.3, 11, "Xám be, có các đoạn hình trụ dài."], [11, 11.8, "Nõn nâu chuyển sang đá hạt rõ ở cuối hiệp."], [11.8, 13.25, "Chuyển sang granit đốm, vài mặt tách xiên."], [13.25, 14.55, "Nhiều đoạn ngắn và vết ố nâu quanh 13,3–13,6 m."], [14.55, 16, "Đoạn dài, ít mặt tách rõ."], [16, 17.6, "Nõn dài, đá xám trắng có vệt mảnh."], [17.6, 19, "Vết ố cục bộ và một đoạn ngắn cuối hàng."], [19, 20.7, "Nõn dài, có vệt trắng mảnh ở cuối hàng 19–20 m."], [20.7, 22, "Cụm mảnh ngắn, ố nâu quanh 21,3 m."], [22, 23.5, "Hai đoạn dài chiếm phần lớn hiệp."], [23.5, 25.2, "Có vệt ố nâu và mặt tách gần đầu hiệp."]]
  offsets=[44,227,365,32,135,255,355,17,114,233,336,21,119,230,330,24,146,255,364,33,141,261,359,26,128,240]
  heights=[480,456,441,436,483,468,447]
 
  }else if(h.id==='KT1-4'){
-  core=[[0, 2, "", "Nâu đỏ đến xám, vật liệu rời xen đoạn trụ. "], [2, 3.5, "", "Mảnh đá đốm xen nền nâu xám. "], [3.5, 5, "", "Cục rời và đoạn trụ xám be xen nhau. Đọc kèm thẻ liền kề"], [5, 7, "", "Nõn màu be, phần cuối vỡ vụn. Đọc kèm thẻ liền kề"], [7, 8.5, "", "Mảnh rời ở đầu hiệp, tiếp đến nõn xám. "], [8.5, 10, "", "Xám be, xen mảng nâu vàng. "], [10, 11.5, "", "Nõn xám nâu còn dạng trụ. "], [11.5, 13, "", "Chuyển sang đá dạng hạt, đốm đen trắng. "], [13, 14.4, "", "Tách dọc, xiên và ố nâu cục bộ. Đọc kèm thẻ liền kề"], [14.4, 16, "", "Đá đốm xám trắng, đường sáng mảnh. "], [16, 17.5, "", "Nõn khá dài, vài mặt tách xiên. "], [17.5, 19, "", "Nhiều vết tách xiên về cuối hiệp. "], [19, 20.5, "", "Mảnh ngắn có vệt nâu gỉ, sau đó dài hơn. "], [20.5, 22, "", "Đá đốm xám trắng, phần lớn còn dạng trụ. "], [22, 23.5, "", "Đoạn dài xen một số mặt tách. "], [23.5, 25, "", "Đá hạt rõ, có đoạn màu sẫm. "], [25, 26, "", "Nõn dài có vết nâu mảnh. "], [26, 27, "", "Nhiều đoạn ngắn, có vết tách xiên. "], [27, 28, "", "Đoạn trụ dài ở phần cuối hiệp. "], [28, 29, "", "Đá xám, dải màu sẫm. "], [29, 30.3, "", "Một số mặt tách gần cuối hiệp. "], [30.3, 31.8, "", "Đá xám đốm, vài vết tách. "], [31.8, 33, "", "Màu sẫm, vệt sáng và mặt tách xiên. "]]
+  core=[[0, 2, "Nâu đỏ đến xám, vật liệu rời xen đoạn trụ. "], [2, 3.5, "Mảnh đá đốm xen nền nâu xám. "], [3.5, 5, "Cục rời và đoạn trụ xám be xen nhau. Đọc kèm thẻ liền kề"], [5, 7, "Nõn màu be, phần cuối vỡ vụn. Đọc kèm thẻ liền kề"], [7, 8.5, "Mảnh rời ở đầu hiệp, tiếp đến nõn xám. "], [8.5, 10, "Xám be, xen mảng nâu vàng. "], [10, 11.5, "Nõn xám nâu còn dạng trụ. "], [11.5, 13, "Chuyển sang đá dạng hạt, đốm đen trắng. "], [13, 14.4, "Tách dọc, xiên và ố nâu cục bộ. Đọc kèm thẻ liền kề"], [14.4, 16, "Đá đốm xám trắng, đường sáng mảnh. "], [16, 17.5, "Nõn khá dài, vài mặt tách xiên. "], [17.5, 19, "Nhiều vết tách xiên về cuối hiệp. "], [19, 20.5, "Mảnh ngắn có vệt nâu gỉ, sau đó dài hơn. "], [20.5, 22, "Đá đốm xám trắng, phần lớn còn dạng trụ. "], [22, 23.5, "Đoạn dài xen một số mặt tách. "], [23.5, 25, "Đá hạt rõ, có đoạn màu sẫm. "], [25, 26, "Nõn dài có vết nâu mảnh. "], [26, 27, "Nhiều đoạn ngắn, có vết tách xiên. "], [27, 28, "Đoạn trụ dài ở phần cuối hiệp. "], [28, 29, "Đá xám, dải màu sẫm. "], [29, 30.3, "Một số mặt tách gần cuối hiệp. "], [30.3, 31.8, "Đá xám đốm, vài vết tách. "], [31.8, 33, "Màu sẫm, vệt sáng và mặt tách xiên. "]]
   offsets=[45, 215, 415, 598, 39, 215, 383, 581, 56, 235, 433, 616, 45, 225, 430, 623, 27, 247, 418, 586, 56, 224, 425, 592, 37, 217, 406, 591, 33, 221, 425, 605, 74]
   heights=[752,719,758,786,729,745,748,758,742]
  }
@@ -24,7 +24,7 @@ function profileData(h){
  const tests=[...make('w','Đổ nước',h.water),...make('l','Ép nước',h.lu)]
  const grout=make('g','Phụt vữa',aggregates(h)).sort((a,b)=>a.a-b.a)
  const extent=Math.max(h.depth,...[...tests,...grout].map(r=>r.b))
- let runs=make('r','Hiệp',core)
+ let runs=make('r','Hiệp',core.map(([a,b,note])=>[a,b,'',note]))
  if(photo&&runs.at(-1).b<extent)runs.push({key:'missing',group:'missing',name:'Chưa có ảnh nõn',a:runs.at(-1).b,b:extent})
  if(journal)runs=make('j','Nhật ký khoan',h.drillRuns.map(([day,a,b])=>[a,b,day+'/2026']))
  if(!photo&&!journal){
@@ -51,8 +51,8 @@ function profileLog(h){
  const {first,photo,journal,extent,runs,tests,grout,id,label,rl,value,info,strip}=profileData(h)
  const scale=extent>45?36:48,pos=({a,b})=>'top:'+a*scale+'px;height:'+(b-a)*scale+'px;'
  const pair=(a,b)=>'<span>'+fmt(a)+'<br>'+fmt(b)+'</span>'
- const action=(t,extra='')=>`type="button" data-kt="${t.key}" data-tip="${info(t)}" aria-label="${label(t)}, ${range(t.a,t.b)} m, ${value(t)}" style="${pos(t)}${extra}"`
- const headers=[[photo?'Hiệp':'Đoạn','số'],['Sâu','m'],['Cao độ','mRL'],['Đới','hồ sơ'],...(photo?[['Đới','từ ảnh'],['Nõn khoan theo hiệp','Chọn ảnh để xem khay nõn']]:[[journal?'Nhật ký khoan':'Khoảng tra cứu','Chưa có ảnh nõn']]),['Đổ nước và ép nước','K (cm/s) · LU'],[first?'Phụt vữa · 17/12/2026':'Phụt vữa','Lít · Xi măng (kg) · Áp suất (bar)']]
+ const action=(t,extra='')=>`type="button" data-kt="${t.key}" data-tip="${info(t)}" aria-label="${label(t)}, ${range(t.a,t.b)} m${value(t)?', '+value(t):''}" style="${pos(t)}${extra}"`
+ const headers=[[photo?'Hiệp':'Đoạn','số'],['Sâu','m'],['Cao độ','mRL'],['Đới','hồ sơ Excel'],...(photo?[['Nõn khoan theo hiệp','Chọn ảnh để xem khay nõn']]:[[journal?'Nhật ký khoan':'Khoảng tra cứu','Chưa có ảnh nõn']]),['Đổ nước và ép nước','K (cm/s) · LU'],[first?'Phụt vữa · 17/12/2026':'Phụt vữa','Lít · Xi măng (kg) · Áp suất (bar)']]
  const peak=Math.max(0,...grout.map(t=>t.v))
  const test=t=>{
   const water=t.group==='w',c=water?t.v===null?'#111':'#037582':color(t.v),k=water?t.v:t.v*1.3e-5
@@ -77,7 +77,7 @@ function profileLog(h){
   const empty=t.group==='missing',base=pair(t.a,t.b)+pair(h.z-t.a,h.z-t.b)
   let detail=''
   if(empty)detail='<span>Chưa có ảnh nõn từ '+fmt(t.a)+' đến '+fmt(t.b)+' m<small>Chọn để xem kết quả thấm và phụt vữa</small></span>'
-  else if(photo)detail=`<b class="k-zone" style="background:${({'CW?':'#eab284','CW–HW':'#f6d8a9','SW':'#bfe0d8','MW–SW':'#f3e2b3','SW–UW':'#c9e0ed'})[t.v]||'#f3f7f9'}">${t.v||'—'}</b>${strip(t)}`
+  else if(photo)detail=strip(t)
   else {
    const count=arr=>arr.filter(r=>r.a<t.b&&r.b>t.a).length
    detail=`<span class="k-interval"><b>${journal?t.v:range(t.a,t.b)+' m'}</b><small>${journal?'Khoan '+fmt(t.b-t.a)+' m':count(tests)+' đoạn thử · '+count(grout)+' đoạn phụt'}</small></span>`
@@ -89,7 +89,7 @@ function profileLog(h){
  const gaps=[]
  if(!h.lu.length)gaps.push('Chưa có kết quả ép nước')
  if(!grout.length)gaps.push('Chưa có số liệu phụt vữa')
- if(!h.rock.length)gaps.push('Chưa có phân đới theo hồ sơ')
+ if(!h.rock.length)gaps.push('Chưa có phân đới trong hồ sơ Excel')
  const path=h.id.toLowerCase()
  return `<section class="logbook block kt-live ${first?'k-original':''}" aria-label="Biểu đồ tổng hợp ${h.id}">
  <div class="k-tool row"><div><h2>${photo?'Nõn khoan, độ thấm và phụt vữa':'Độ thấm và phụt vữa theo cao độ'}</h2><p>Chọn ${photo?'hiệp khoan':'khoảng sâu'} hoặc đoạn thí nghiệm để đối chiếu theo độ sâu.</p></div>
@@ -107,14 +107,14 @@ function profileLog(h){
  <div class="k-grouts">${grout.map(injection).join('')||'<div class="k-none">Chưa có số liệu phụt vữa</div>'}</div>
  ${extent>h.depth?'<div class="k-limit" style="top:'+h.depth*scale+'px"><b>Đáy hố '+fmt(h.depth)+' m</b></div>':''}
  <div class="k-focus" hidden></div></div></div></div>
- <div class="logfoot"><div class="row"><b>Đới phong hóa và mức độ thấm</b><div class="links">${photo?'<a href="'+path+'.html" class="link">Tra cứu ảnh nõn →</a>':''}${first?'<a class="link" href="assets/kt11.webp" download="KT1-1.webp">Tải biểu đồ gốc ↓</a>':''}</div></div>
+ <div class="logfoot"><div class="row"><b>Đới phong hóa và mức độ thấm</b><div class="links">${photo?'<a href="'+path+'.html" class="link">Tra cứu ảnh nõn →</a>':''}${first?'<a class="link" href="assets/kt11-excel.webp" download="KT1-1.webp">Tải biểu đồ ↓</a>':''}</div></div>
  <p>${gaps.length?gaps.join(' · ')+'.':''}</p>
- ${h.rock.length?'<p>Hồ sơ · IA1 mãnh liệt, IA2 mạnh, IB vừa, IIA nhẹ, IIB đá tươi.</p>':''}
- <p>${first?'Ước tính từ ảnh · CW hoàn toàn, HW mạnh, MW vừa, SW nhẹ, UW đá tươi. Vị trí trên khay là gần đúng.':photo?'Chưa gán mã đới từ ảnh. Vị trí trên khay là gần đúng.':journal?'Các đoạn khoan theo nhật ký Sông Đà.':'Khoảng tra cứu dùng để chọn độ sâu. Số đoạn thử và phụt tính theo phần giao với mỗi khoảng.'}</p>
+ ${h.rock.length?'<p>Hồ sơ Excel · IA1 mãnh liệt, IA2 mạnh, IB vừa, IIA nhẹ, IIB đá tươi.</p>':''}
+ <p>${photo?'Vị trí trên khay là gần đúng.':journal?'Các đoạn khoan theo nhật ký Sông Đà.':'Khoảng tra cứu dùng để chọn độ sâu. Số đoạn thử và phụt tính theo phần giao với mỗi khoảng.'}</p>
  ${grout.length?'<p>Vữa và xi măng được cộng theo đoạn phụt. Chọn đoạn để xem từng lần phụt.</p>':''}
  ${legend([...['Thực tế không thấm','Thấm yếu','Thấm yếu','Thấm vừa','Thấm mạnh'].map((n,i)=>[colors[i],n+' · '+levels[i]+' LU']),...(h.lu.some(r=>r[2]===0)?[[colors[5],'0 LU ghi nhận']]:[]),...(h.water.some(r=>r[2]===null)?[['#111','Mất nước']]:[])])}</div>
  <dialog id="kDialog" aria-labelledby="kTitle"></dialog>
- ${first?'<img class="k-print" src="assets/kt11.webp" alt="Bản in hồ sơ KT1-1">':''}</section>`
+ ${first?'<img class="k-print" src="assets/kt11-excel.webp" alt="Bản in hồ sơ KT1-1">':''}</section>`
 }
 function bindProfile(h){
  const root=$('kLocate'),dlg=$('kDialog')
@@ -161,7 +161,7 @@ function bindProfile(h){
    if(!entries.length)return ''
    return '<div class="k-related"><h3>'+title+'</h3>'+entries.map(r=>`<button data-open="${r.key}"><span>${label(r)} · ${range(r.a,r.b)} m</span><b>${value(r)} ↗</b></button>`).join('')+'</div>'
   }
-  let desc=isRun?(t.v?'Đới từ ảnh · '+t.v+'　':'')+t.more[0]:isGap?'Chưa có ảnh nõn cho khoảng này.':value(t)
+  let desc=isRun?t.more[0]:isGap?'Chưa có ảnh nõn cho khoảng này.':value(t)
   if(!hasPhotos&&isRow)desc=(journal?'Ngày khoan '+t.v+' · '+fmt(t.b-t.a)+' m. ':'')+'Chưa có ảnh nõn cho hố này.'
   if(t.group==='l')desc+='　·　K ≈ '+exp(t.v*1.3e-5)+' cm/s　·　'+(t.v<3?'Dưới 3 LU':'Gấp '+fmt(t.v/3)+' lần ngưỡng 3 LU')
   if(t.group==='w'&&first)desc+='　·　Q ổn định 2,19 lít/phút'
@@ -172,7 +172,7 @@ function bindProfile(h){
    desc+=detail.map(([, ,l,x,p,mix],j)=>'<p style="margin-top:7px">'+(detail.length>1?'Lần '+(j+1)+' · '+fmt(l,1)+' lít · '+fmt(x)+' kg · ':'')+(p==null?'Chưa ghi áp suất':fmt(p,1)+' bar')+' · W:C:B:A = '+mix+'</p>').join('')
   }
   const rock=h.rock.filter(([a,b])=>overlaps({a,b})).map(([a,b,z])=>z+' ('+range(a,b)+' m)')
-  if(rock.length)desc+='<p>Đới theo hồ sơ · '+rock.join(' · ')+'</p>'
+  if(rock.length)desc+='<p>Đới theo hồ sơ Excel · '+rock.join(' · ')+'</p>'
   if((selected?d:t.b)>h.depth)desc+='<p>Đoạn ghi trong bảng vượt chiều sâu khoan '+fmt(h.depth)+' m. Cần đối chiếu hồ sơ.</p>'
   dlg.innerHTML=`<div class="k-dtop"><div><h2 id="kTitle">${h.id} · ${label(t)}</h2><p>${range(t.a,t.b)} m　/　${rl(t)}</p></div>
   <button aria-label="Đóng" data-close>×</button></div>

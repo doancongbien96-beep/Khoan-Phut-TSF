@@ -99,7 +99,7 @@ footer.shell{border-top:1px solid var(--line);padding:17px 0 26px;color:var(--mu
 /* KT1-1 cross-section. The core, test and grout columns have independent depths. */
 .k-tool{padding:16px 20px;gap:12px}.k-tool p{margin-top:3px}
 #kLocate{display:flex;flex-wrap:wrap;gap:6px}#kLocate input{color:inherit;font:inherit;border:1px solid #cedae2;border-radius:8px;width:120px;padding:7px 10px}
-.k-grid{min-width:1020px;--cols:5% 6.6% 7% 6.5% 7% 1fr 20% 19%}
+.k-grid{min-width:1020px;--cols:5% 6.6% 7% 8.5% 1fr 20% 19%}
 .k-head,.k-body,.k-run{display:grid;grid-template-columns:var(--cols);text-align:center;line-height:1.28}
 .k-head{background:#143245;color:white;font-weight:650;font-size:14px;align-items:center;min-height:59px}
 .k-head small{display:block;color:#c6dae4;font-size:12px;margin-top:4px;font-weight:400}
@@ -107,15 +107,15 @@ footer.shell{border-top:1px solid var(--line);padding:17px 0 26px;color:var(--mu
 .k-geo,.k-runs,.k-tests,.k-grouts{grid-row:1;position:relative}
 .k-geo{grid-column:4;z-index:1;pointer-events:none}.k-geo div{position:absolute;width:100%;display:grid;place-content:center;font-weight:bold;font-size:16px}
 .k-runs{grid-column:1/-1;pointer-events:none}
-.k-tests{grid-column:7;background:#f6f9fb}.k-grouts{grid-column:8}
+.k-tests{grid-column:6;background:#f6f9fb}.k-grouts{grid-column:7}
 .k-run,.k-box{position:absolute;padding:0;left:0;gap:0;border:none;border-radius:0;width:100%;font:inherit;color:inherit;pointer-events:auto;outline-offset:-3px}
 .k-run{align-items:stretch;background:transparent;line-height:1.2;clip-path:inset(0 39% 0 0)}
 .k-run>*{display:grid;place-content:center;border-right:1px solid #dbe4e9;border-bottom:1px solid #dbe4e9}
 .k-run:nth-child(even)>*{background:#f5f8fa}
-.k-zone{grid-column:5}.k-strips{grid-column:6;display:flex;align-items:center;padding:0 9px;gap:2px}
+.k-strips{grid-column:5;display:flex;align-items:center;padding:0 9px;gap:2px}
 .k-strips span{position:relative;height:55%;max-height:36px;overflow:hidden}
 .k-strips img{position:absolute;max-width:none}
-.k-empty span:last-child{grid-column:5/7;background:#f2f7f8;font-weight:650;padding:10px;line-height:1.7}
+.k-empty span:last-child{grid-column:5;background:#f2f7f8;font-weight:650;padding:10px;line-height:1.7}
 .k-empty small{font-weight:400;font-size:12px}
 .k-gw{padding-top:45px;font-size:16px}.k-gw small{margin-top:5px;display:block}
 .k-gw span{position:absolute;display:flex;align-items:center;left:0;color:#006e80;font-size:13px;font-weight:650;transform:translateY(-50%)}
@@ -150,7 +150,7 @@ footer.shell{border-top:1px solid var(--line);padding:17px 0 26px;color:var(--mu
 @media(max-width:640px){.k-tool,.k-dtop,.k-content,.k-nav{padding:12px}.k-head{font-size:13px}#kLocate select,#kLocate input,#kLocate button{font-size:12px;padding:8px;width:auto}#kLocate input{width:100px}.k-tool p{font-size:12px}#kDialog button{font-size:12px}.k-nav button{padding:8px}.k-dtop p{font-size:12px}.k-descr{font-size:13px}.kt-live .logscroll{max-height:70vh}.k-head{position:sticky;top:0;z-index:3}}
 @media print{.kt-live .k-tool,.kt-live .logscroll,.kt-live .logfoot,#kDialog[open]{display:none}.k-print{display:block;width:100%;max-height:92vh;object-fit:contain}}
 @media(max-width:640px){
- .k-grid{min-width:890px;--cols:42px 51px 54px 48px 57px 1fr 194px 190px}
+ .k-grid{min-width:890px;--cols:42px 51px 54px 68px 1fr 194px 190px}
  .k-run{clip-path:inset(0 384px 0 0);font-size:11px}.k-geo div{font-size:13px}
  .k-head,.k-head small{font-size:11px}.k-box b,.k-box small{font-size:12px}.k-box strong{font-size:18px}
  .k-strips{padding-inline:4px}.k-tool p:after{content:" Vuốt ngang để xem đầy đủ các cột."}
@@ -202,7 +202,7 @@ footer.shell{border-top:1px solid var(--line);padding:17px 0 26px;color:var(--mu
 .k-geo{border-right:1px solid #dbe4e9}
 .k-grouts{border-left:1px solid #dbe4e9}
 .k-nocore{--cols:6% 8% 9% 11% 1fr 24% 23%;min-width:920px}
-.k-nocore .k-tests{grid-column:6}.k-nocore .k-grouts{grid-column:7}
+
 .k-nocore .k-run{clip-path:inset(0 47% 0 0)}
 .k-interval{grid-column:5;gap:5px;color:#0c7069}
 .k-interval small{font-weight:400}
