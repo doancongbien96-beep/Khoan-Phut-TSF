@@ -51,15 +51,16 @@ function barChart(a){
 function inspectionLengths(rows){
  const kt=rows.filter(isKT),known=kt.filter(h=>Number.isFinite(h.depth))
  const meters=known.length?sum(known,h=>h.depth):null
- const coverage=known.length+'/'+kt.length+' hố có độ sâu'
+ const coverage=known.length===kt.length?kt.length+' hố KT · 29/12':known.length+'/'+kt.length+' hố có độ sâu'
  const detailButton='<button class="link" type="button" id="ktDetail" aria-label="Chi tiết chiều dài khoan kiểm tra">Chi tiết ↗</button>'
  return {
   card:card('ruler','Chiều dài khoan KT',fmt(meters),meters==null?'':'m',coverage+' · '+detailButton),
   open(){
    const d=$('ktSummary')
-   const entries=kt.map(h=>tr([link(h),'Bãi '+h.area,h.depth==null?'Chưa xác nhận':fmt(h.depth),fmt(h.water.at(-1)?.[1])]))
-   const msg=known.length?(known.length===kt.length?'Tổng chiều dài':'Chiều dài đã xác nhận')+' của '+known.length+'/'+kt.length+' hố là <b>'+fmt(meters)+' m</b>.':'Chưa có chiều sâu kết thúc cho các hố kiểm tra ở bãi này.'
-   d.innerHTML='<form method="dialog"><button aria-label="Đóng">×</button></form><h2 id="ktHeading">Chiều dài khoan kiểm tra</h2><p>'+scope()+' · '+msg+'</p><div class="scroll spaced">'+table(['Mã hố','Khu vực','Sâu cuối hố (m)','Đổ nước đến (m)'],entries)+'</div><p class="note">Chỉ cộng các hố có chiều sâu kết thúc. Độ sâu đổ nước cuối cùng cho biết vị trí thí nghiệm, chưa đủ để xác định đáy hố.</p>'
+   const entries=kt.map(h=>tr([link(h),'Bãi '+h.area,h.depth==null?'Chưa xác nhận':fmt(h.depth),h.drillRuns?.at(-1)?.[0]||'—',fmt(h.water.at(-1)?.[1])]))
+   const msg=known.length?'Tổng chiều dài của '+known.length+' hố có số liệu là <b>'+fmt(meters)+' m</b>.':'Chưa có số liệu chiều dài khoan.'
+   const split=area?'':'<p>'+[1,2].map(i=>'Bãi '+i+' · '+fmt(sum(known.filter(h=>h.area===i),h=>h.depth))+' m').join('　　 ')+'</p>'
+   d.innerHTML='<form method="dialog"><button aria-label="Đóng">×</button></form><h2 id="ktHeading">Chiều dài khoan kiểm tra</h2><p>'+scope()+' · '+msg+'</p>'+split+'<div class="scroll spaced">'+table(['Mã hố','Khu vực','Đã khoan (m)','Ngày khoan cuối','Đổ nước đến (m)'],entries)+'</div><p class="note">Theo nhật ký Sông Đà đến 29/12/2026. Ngày khoan cuối là ngày gần nhất có khối lượng khoan phát sinh. Chọn mã hố để xem từng đoạn.</p>'
    d.querySelectorAll('a').forEach(l=>l.onclick=()=>d.close())
    d.showModal()
   }
@@ -70,7 +71,7 @@ function home(){
  
  const ktLength=inspectionLengths(a)
  app.innerHTML=title('Tổng quan khoan phụt',areas())+'<div class="cards overview-cards">'+card('drill','Tổng số hố',a.length,'hố',kp.length+' khoan phụt · '+(a.length-kp.length)+' kiểm tra')+card('ruler','Chiều dài khoan KP',fmt(km),'m',kp.length+' hố KP · <button class="link" data-info>Đối chiếu ↗</button>')+ktLength.card+card('drop','Vữa hấp thụ',fmt(sum(gr,h=>mass(h,2)),1),'lít',gr.length+' hố có dữ liệu phụt')+card('cube','Xi măng hấp thụ',fmt(sum(gr,h=>mass(h,3))/1000),'tấn','Cập nhật 19/12/2026')+'</div>'+
- '<div class="dual"><section class="panel"><div class="row"><div><h2>Khối lượng theo hố khoan</h2><p class="sub">'+scope()+' · Chọn cột để xem hồ sơ</p></div><select id="metric" aria-label="Chỉ tiêu khối lượng">'+[['kg','Xi măng (tấn)'],['l','Vữa (lít)'],['m','Độ sâu (m)']].map(([id,t])=>'<option value="'+id+'" '+(id===metric?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+legend([['#10877f','Khoan phụt'],['#e69a47','Kiểm tra']])+barChart(a)+'<p class="note">'+(metric==='m'?'Còn '+unk+' hố chưa xác nhận chiều sâu kết thúc.':'Số liệu ngày 19/12/2026 gồm cả đoạn từ 0 m. Dấu gạch ngang chỉ hố chưa có số liệu phụt.')+'</p></section>'+
+ '<div class="dual"><section class="panel"><div class="row"><div><h2>Khối lượng theo hố khoan</h2><p class="sub">'+scope()+' · Chọn cột để xem hồ sơ</p></div><select id="metric" aria-label="Chỉ tiêu khối lượng">'+[['kg','Xi măng (tấn)'],['l','Vữa (lít)'],['m','Độ sâu (m)']].map(([id,t])=>'<option value="'+id+'" '+(id===metric?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+legend([['#10877f','Khoan phụt'],['#e69a47','Kiểm tra']])+barChart(a)+'<p class="note">'+(metric==='m'?(unk?'Còn '+unk+' hố chưa xác nhận chiều sâu kết thúc.':'Chiều dài khoan KT theo nhật ký Sông Đà đến 29/12/2026. Chọn cột để xem từng hố.'):'Số liệu ngày 19/12/2026 gồm cả đoạn từ 0 m. Dấu gạch ngang chỉ hố chưa có số liệu phụt.')+'</p></section>'+
  '<section class="panel donut"><div><h2>Kết quả ép nước</h2><p class="sub">'+lu.length+' đoạn · '+a.filter(h=>h.lu.length).length+' hố · 29/12/2026</p></div><div class="ring" style="background:conic-gradient(#10877f 0 '+p+'%,#e69a47 '+p+'% 100%)"><div><b>'+fmt(p,1)+'%</b><small>Dưới 3 LU</small></div></div><div class="stats">'+[['#10877f','< 3 LU',n],['#e69a47','≥ 3 LU',lu.length-n]].map(([c,t,k])=>'<div class="row"><span class="key">'+dot(c)+t+'</span><b>'+k+' đoạn <span class="thin"> · '+fmt(100*k/lu.length,1)+'%</span></b></div>').join('')+'<div class="row"><a class="link" href="#ket-qua/lu">Xem kết quả ép nước →</a></div></div></section></div>'+
  '<section class="panel block"><div class="row"><h2>Danh sách hố khoan <span class="thin" id="count"></span></h2><div class="bar"><label class="search">'+icon('search')+'<input id="query" type="search" aria-label="Tìm hố" placeholder="Tìm mã hố…"></label><select id="kind" aria-label="Loại hố"><option value="">Tất cả loại hố</option><option value="KP">Khoan phụt</option><option value="KT">Kiểm tra</option></select><button id="csv" class="mini">'+icon('save')+'Xuất CSV</button></div></div><div class="tabular scroll" id="list"></div></section>'
  $('ktDetail').onclick=ktLength.open
@@ -189,6 +190,9 @@ function boreholeLog(h){
   }
   band+=col('Nõn khoan theo hiệp','Độ sâu tăng từ trái sang phải · Ảnh thu nhỏ',strips,2.05)
  }
+ if(h.drillRuns && !core && !h.rock.length){
+  band+=col('Khoan kiểm tra','Ngày khoan · Chiều dài đoạn',h.drillRuns.map(([day,a,b])=>`<div class="spanbox" style="${pos(a,b)}--s:#08796e"><b>${day} · ${fmt(b-a)} m</b><strong>${range(a,b)} m</strong>${(b-a)*scale>75?'<small>'+rl(a,b)+'</small>':''}</div>`).join(''),1)
+ }
  const water=h.water.map(([a,b,k])=>{
   let value=k===null?'Mất nước':'K = '+exp(k),s=color(k===null?null:k/1.3e-5)
   return `<div class="spanbox" style="${pos(a,b)}--s:${s}" title="${range(a,b)} m · ${rl(a,b)} · ${value}">${(b-a)*scale<55?'<b>'+range(a,b)+' m　·　'+value+'</b>':'<b>'+range(a,b)+' m</b><strong>'+value+'</strong><small>'+rl(a,b)+'</small>'}</div>`
@@ -227,6 +231,7 @@ function detail(){
  app.innerHTML=title('Hồ sơ '+id,sel)+'<div class="bar block">'+tag(h)+'<b>Bãi thử nghiệm '+h.area+'</b><a href="#tong-quan" class="link">Danh sách hố →</a><button class="link" onclick="window.print()">In hồ sơ</button></div>'+
  '<div class="cards">'+card('drill','Độ sâu',fmt(h.depth),'m','Miệng hố '+fmt(h.z)+' mRL')+card('drop','Mực nước ngầm',fmt(h.gw),'mRL',h.gw?'Sâu '+fmt(h.z-h.gw)+' m':'Chưa có số liệu')+card('results','LU lớn nhất',fmt(maxLU(h)),'LU',h.lu.length?h.lu.filter(r=>r[2]<3).length+'/'+h.lu.length+' đoạn dưới 3 LU':'Chưa có số liệu ép nước')+card('cube','Vữa hấp thụ',fmt(mass(h,2),1),'lít',h.grout.length?fmt(mass(h,3))+' kg xi măng':'Chưa có số liệu phụt')+'</div>'+
  boreholeLog(h)+(intro?'<div class="notice">'+intro+'</div>':'')+log+
+ (h.drillRuns?panel('Chiều dài khoan kiểm tra','Nhật ký Sông Đà đến 29/12/2026 · Tổng '+fmt(h.depth)+' m',['Ngày khoan',...xy,'Chiều dài đoạn (m)'],h.drillRuns.map(([day,a,b])=>tr([day+'/2026',...levels(a,b),fmt(b-a)]))):'')+
  panel('Đổ nước cột nước không đổi','K đo theo đoạn · Ngưỡng đối chiếu 3,90 × 10⁻⁵ cm/s',[...xy,'Chiều dài (m)','K (cm/s)','K / ngưỡng'],h.water.map(([a,b,v])=>tr([...levels(a,b),fmt(b-a),'<span class="key">'+dot(color(v==null?null:v/1.3e-5))+exp(v)+'</span>',v==null?'—':fmt(v/3.9e-5)+'×'])))+
  panel('Ép nước','Giá trị đo và K quy đổi gần đúng',[...xy,'LU','K quy đổi (cm/s)','So với 3 LU'],h.lu.map(([a,b,v])=>tr([...levels(a,b),'<span class="key">'+dot(color(v))+fmt(v)+'</span>',exp(v*1.3e-5),v<3?'Dưới ngưỡng':'Từ ngưỡng trở lên'])))+
  panel('Phụt vữa','Từng lần phụt · Cấp phối W:C:B:A · 19/12/2026',[...xy,'Vữa (lít)','Xi măng (kg)','kg/m','Áp suất (bar)','Cấp phối'],h.grout.map(([a,b,v,w,p,m])=>tr([...levels(a,b),fmt(v,1),fmt(w),fmt(w/(b-a)),fmt(p,1),m])))+
