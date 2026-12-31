@@ -422,6 +422,7 @@ const pinPair=p=>p.lat.toFixed(8)+','+p.lng.toFixed(8)
 const pinUrl=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(pinPair(p))
 const mapFrame=p=>'https://www.google.com/maps?hl=vi&q='+encodeURIComponent(pinPair(p))+'&z=19&t=k&output=embed'
 const mapNotes={
+ ...Object.fromEntries(holes.filter(h=>h.luSheet?.offset).map(h=>[h.id,luOffset(h)])),
  'KP1-68':'Cả 5 phiếu ép nước trùng tọa độ. Phiếu đổ nước cùng tọa độ nhưng ô D6 ghi KP2-67.',
  'KP1-69':'Dùng K5 và K4 của bảng tính đổ nước. Giá trị trên phiếu hiện trường và phiếu ép nước không thống nhất.',
  'KP2-146':'Tọa độ Bắc theo CSV là 2.394.358,078 m. Ô E178 trong bảng tổng hợp ghi 22.394.358,078 m, thừa một chữ số 2.',
@@ -622,6 +623,7 @@ function profileChart(a,type){
     let top=y(h.z-a0),height=(a1-a0)*5.25
     let note=isG?fmt(v,1)+' lít · '+fmt(kg)+' kg':lu?fmt(v)+' LU':v===null?'Mất nước':'K = '+exp(v)+' cm/s'
     if(!isG&&v!==null&&v!==0)note+=' · '+permeabilityNames[colors.indexOf(c)]
+    if(lu&&h.luSheet?.segments?.[index]?.note)note+='&#10;Cần đối chiếu thời gian ở cấp 3'
     b+=hit(h,range(a0,a1)+' m&#10;'+range(h.z-a0,h.z-a1)+' mRL&#10;'+note)+rect(left,top,w,height,c,1,'stroke="white" stroke-width=".65"')
     if(!both&&height>=13&&w>=25&&(isLu||isG)){
      let value=isG?fmt(v,0):fmt(v)
@@ -678,13 +680,14 @@ function results(){
  let caption=both?'Hệ số thấm K theo cao độ':isL?'Ép nước theo cao độ':isG?'Vữa hấp thụ theo đoạn':'So sánh hệ số thấm từ thí nghiệm đổ nước'
  let desc=isG?a.filter(h=>h.grout.length).length+' hố có số liệu · Tổng hợp các lần phụt cùng đoạn':isL?lu.length+' đoạn có LU · '+lu.filter(r=>r[2]<3).length+' đoạn dưới 3 LU':ar.filter(r=>r[2]!=null).length+' đoạn có K · '+ar.filter(r=>r[2]==null).length+' đoạn mất nước'+(both?' · '+lu.length+' đoạn LU quy đổi':'')
  let org=view==='original'
- const latest=a.find(h=>h.luSheet)
- if(!org&&(both||isL)&&latest)stamp=latest.luSheet.date
- if(org&&img==='tham'&&holes.some(h=>h.luSheet))stamp+=' · Hình lưu trước khi bổ sung phiếu KT2-1'
+ const latest=a.map(h=>h.luSheet?.updated||h.luSheet?.date).filter(Boolean).sort((a,b)=>a.split('/').reverse().join('').localeCompare(b.split('/').reverse().join(''))).at(-1)
+ if(!org&&(both||isL)&&latest)stamp='Cập nhật '+latest
+ if(org&&img==='tham'&&holes.some(h=>h.luSheet))stamp+=' · Hình lưu trước khi bổ sung phiếu KT1-3, KT1-4 và KT2-1'
  const chartKey=isG?legend(['< 100 lít','100 đến < 500','500 đến < 1.000','≥ 1.000'].map((t,i)=>[colors[i],t])):permeabilityLegend(result)
  const luInfo=isG?'':'<p class="sub"><strong>1 LU (Lugeon)</strong> tương ứng với lưu lượng nước hấp thụ 1 lít/phút cho mỗi mét chiều dài đoạn thí nghiệm ở áp lực 1 MPa (10 bar).</p>'+
   '<p class="sub">Các khoảng LU theo quy ước của dự án, tham chiếu Phụ lục D.2 TCVN 8477. Hệ số thấm quy đổi gần đúng theo TCVN 9149:2024.</p>'
  let note=isG?'Tính cả các đoạn bắt đầu từ 0 m. Xem bản gốc để tra cấp phối và xi măng theo từng đoạn.':isL?'LU theo phiếu ép nước. Hai ô song song tại KP1-69 là các khoảng chồng lấn.':'K (cm/s) đo bằng đổ nước. '+(both?'Cột bên phải mỗi hố là K quy đổi từ ép nước theo K ≈ 1,3 × 10⁻⁵ × LU.':'Ngưỡng so sánh 3 LU tương đương 3,90 × 10⁻⁵ cm/s.')
+ if((both||isL)&&a.some(h=>h.id==='KT1-4'))note+=' KT1-4, đoạn 12–17 m dùng kết quả trên phiếu, cần đối chiếu thời gian ở cấp 3.'
  let cmp=a.flatMap(h=>h.water.map(([u,v,k])=>tr([link(h),range(u,v),range(h.z-u,h.z-v),fmt(v-u),'<span class="key">'+dot(color(k==null?null:k/1.3e-5))+exp(k)+'</span>',k==null?'—':fmt(k/3.9e-5)+'×'],h.id)))
  app.innerHTML=title('Kết quả tổng hợp',org?'':areas())+
  '<div class="row block"><div class="tabs">'+[['tham','Thấm quy đổi'],['compare','TN Đổ nước'],['lu','Ép nước'],['phut','Phụt vữa']].map(([k,v])=>'<a href="#ket-qua/'+k+'" class="'+(result===k?'active':'')+'">'+v+'</a>').join('')+'</div>'+choices([['interactive','Tương tác'],['original','Hình gốc']],'view',view)+'</div>'+
@@ -695,12 +698,26 @@ function results(){
  (!org&&result==='compare'?waterLogChart(a)+'<section class="panel block"><h2>Đối chiếu với ngưỡng 3 LU</h2><div class="scroll tabular">'+table(['Hố','Độ sâu (m)','Cao độ (mRL)','Dài (m)','K (cm/s)','K / ngưỡng'],cmp)+'</div></section>':'')
 }
 // All tracks share a depth scale but retain their own interval boundaries.
+function luOffset(h){
+ return 'Tọa độ phiếu ép nước lệch '+fmt(h.luSheet.offset)+' m so với bản đồ. Kết quả gán theo mã '+h.id+' tại ô D6, giữ nguyên vị trí trên bản đồ.'
+}
+function luCaption(h){
+ const s=h.luSheet
+ if(!s)return 'Giá trị đo và K quy đổi gần đúng'
+ const stamp=s.dateReview?'Cập nhật '+s.updated+' · Ô L6 ghi '+s.date+', cần xác nhận năm thí nghiệm':'Phiếu ngày '+s.date
+ return stamp+' · '+s.rock+' · '+(h.lu.length===1?'Chỉ có kết quả cho đoạn '+range(h.lu[0][0],h.lu[0][1])+' m.':h.lu.length+' đoạn có số liệu, mỗi đoạn tính riêng.')
+}
 function luStages(h){
  const s=h.luSheet
  if(!s)return ''
- const columns=['Cấp','Áp kế (kg/cm²)','Áp lực hiệu dụng (kg/cm²)','Q (lít/phút)','LU']
- const rows=s.stages.map(([p,head,q,v],i)=>tr([i+1,fmt(p,1),fmt(head,3),fmt(q),fmt(v,4)]))
- return '<details class="note"><summary style="cursor:pointer;color:var(--teal);font-weight:600">Chi tiết '+s.stages.length+' cấp áp lực · '+s.date+'</summary><div class="scroll tabular">'+table(columns,rows)+'</div><p>Phiếu Lugeon '+h.id+' · Trang '+s.sheet+' · Trung bình tại ô E28 bằng '+fmt(h.lu[0][2],4)+' LU.</p></details>'
+ return (s.segments||[s]).map((part,j)=>{
+  const [a,b,lu]=h.lu[j]
+  const times=part.stages.every(stage=>stage.length>4)
+  const columns=['Cấp',...(times?['Thời gian tính (phút)']:[]),'Áp kế (kg/cm²)','Áp lực hiệu dụng (kg/cm²)','Q (lít/phút)','LU']
+  const rows=part.stages.map(([p,head,q,v,minutes],i)=>tr([i+1,...(times?[fmt(minutes,0)]:[]),fmt(p,1),fmt(head,3),fmt(q),fmt(v,4)]))
+  return (part.note?'<p class="notice">'+range(a,b)+' m · '+part.note+'</p>':'')+
+   '<details class="note"><summary style="cursor:pointer;color:var(--teal);font-weight:600">'+range(a,b)+' m · Chi tiết '+part.stages.length+' cấp áp lực</summary><div class="scroll tabular">'+table(columns,rows)+'</div><p>Phiếu Lugeon '+h.id+' · Trang '+part.sheet+' · Trung bình tại ô E28 bằng '+fmt(lu,4)+' LU.</p></details>'
+ }).join('')
 }
 function detail(){
  let h=byId(selected),id=h.id,idx=holes.indexOf(h)
@@ -708,6 +725,7 @@ function detail(){
  let log=pic(h)?corePanel(h):''
  const flags={'KP1-144':'Chiều sâu 57,50 m theo đoạn cuối. Ô tổng ghi 67,50 m, cần đối chiếu.','KP1-65':'Đoạn ép nước và phụt cuối đến 33,00 m, vượt chiều sâu khoan ghi nhận 32,20 m.','KP2-66':'Đoạn phụt cuối đến 33,00 m, vượt chiều sâu khoan ghi nhận 32,80 m.','KT1-1':'Mốc 27,30 m được dùng để nối hai đoạn LU cuối trên biểu đồ. Điểm đầu đoạn cuối trong bảng ghi 27,00 m.','KP1-69':'Hai đoạn ép nước 12–17 m và 14–19 m chồng lấn.','KT1-3':'Mực nước ngầm tạm lấy sâu 6,00 m theo bảng tính.','KT1-4':'Mực nước ngầm tạm lấy sâu 6,00 m theo bảng tính.'}
  let intro=flags[id]||''
+ if(h.luSheet?.offset)intro+=' '+luOffset(h)
  if(!h.depth)intro+=' Chưa xác nhận chiều sâu kết thúc hố. Độ sâu đổ nước cuối là '+fmt(h.water.at(-1)[1])+' m.'
  function panel(t,desc,cols,rows,extra=''){return '<section class="panel block"><h2>'+t+'</h2><p class="sub">'+desc+'</p>'+(rows.length?'<div class="scroll tabular">'+table(cols,rows)+'</div>':'<p class="note">Chưa có số liệu trong hồ sơ hiện tại.</p>')+extra+'</section>'}
  let levels=(a,b)=>[range(a,b),range(h.z-a,h.z-b)]
@@ -718,7 +736,7 @@ function detail(){
  profileLog(h)+(intro?'<div class="notice">'+intro+'</div>':'')+log+
  (h.drillRuns?panel('Chiều dài khoan kiểm tra','Nhật ký Sông Đà đến 29/12/2026 · Tổng '+fmt(h.depth)+' m',['Ngày khoan',...xy,'Chiều dài đoạn (m)'],h.drillRuns.map(([day,a,b])=>tr([day+'/2026',...levels(a,b),fmt(b-a)]))):'')+
  panel('Đổ nước cột nước không đổi','K đo theo đoạn · Ngưỡng đối chiếu 3,90 × 10⁻⁵ cm/s',[...xy,'Chiều dài (m)','K (cm/s)','K / ngưỡng'],h.water.map(([a,b,v])=>tr([...levels(a,b),fmt(b-a),'<span class="key">'+dot(color(v==null?null:v/1.3e-5))+exp(v)+'</span>',v==null?'—':fmt(v/3.9e-5)+'×'])))+
- panel('Ép nước',h.luSheet?'Phiếu ngày '+h.luSheet.date+' · '+h.luSheet.rock+' · Chỉ có kết quả cho đoạn '+range(h.lu[0][0],h.lu[0][1])+' m.':'Giá trị đo và K quy đổi gần đúng',[...xy,'LU','K quy đổi (cm/s)','So với 3 LU'],h.lu.map(([a,b,v])=>tr([...levels(a,b),'<span class="key">'+dot(color(v))+fmt(v,h.luSheet?4:2)+'</span>',exp(v*1.3e-5),v<3?'Dưới ngưỡng':'Từ ngưỡng trở lên'])),luStages(h))+
+ panel('Ép nước',luCaption(h),[...xy,'LU','K quy đổi (cm/s)','So với 3 LU'],h.lu.map(([a,b,v])=>tr([...levels(a,b),'<span class="key">'+dot(color(v))+fmt(v,h.luSheet?4:2)+'</span>',exp(v*1.3e-5),v<3?'Dưới ngưỡng':'Từ ngưỡng trở lên'])),luStages(h))+
  panel('Phụt vữa','Từng lần phụt · Cấp phối W:C:B:A · 19/12/2026',[...xy,'Vữa (lít)','Xi măng (kg)','kg/m','Áp suất (bar)','Cấp phối'],h.grout.map(([a,b,v,w,p,m])=>tr([...levels(a,b),fmt(v,1),fmt(w),fmt(w/(b-a)),fmt(p,1),m])))+
  (h.rock.length?panel('Đới theo hồ sơ Excel','NP-Summary for Grouting 19.12.2026(1).xls · Cột I, J và L',[...xy,'Đới'],h.rock.map(([a,b,s])=>tr([...levels(a,b),s]))):'')+
  '<p class="block">Cao độ tính theo hố đứng. '+(pic(h)?'':'Chưa có ảnh nõn trong hồ sơ này.')+'</p>'
