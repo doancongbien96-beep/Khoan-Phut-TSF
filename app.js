@@ -147,12 +147,18 @@ const locations={
   }
  },
  "KT1-1": {
-  "e": 570699.527,
-  "n": 2394081.976,
-  "lat": 21.64107345,
-  "lng": 105.6849074,
-  "source": "Đổ nước · Thí nghiệm đổ nước Bai thi nghiệm 1(2).xls · KT1) · K5 (Đông), K4 (Bắc)",
-  "kind": "test"
+  "e": 570703.1362,
+  "n": 2394080.255,
+  "lat": 21.64105776,
+  "lng": 105.6849422,
+  "source": "Bảng tọa độ 4 hố kiểm tra Bãi 1 · 31/12/2026 · Easting (Đông), Northing (Bắc)",
+  "kind": "manual",
+  "comparison": {
+   "e": 570699.527,
+   "n": 2394081.976,
+   "dist": 3.9985204312709834,
+   "label": "Phiếu đổ nước KT1-1 (K5, K4) · Chỉ dùng để đối chiếu"
+  }
  },
  "KP1-67": {
   "e": 570701.331,
@@ -183,12 +189,18 @@ const locations={
   }
  },
  "KT1-2": {
-  "e": 570695.916,
-  "n": 2394083.699,
-  "lat": 21.64108916,
-  "lng": 105.68487259,
-  "source": "Đổ nước · Thí nghiệm đổ nước Bai thi nghiệm 1(2).xls · KT2 · K5 (Đông), K4 (Bắc)",
-  "kind": "test"
+  "e": 570699.5259,
+  "n": 2394081.977,
+  "lat": 21.64107346,
+  "lng": 105.68490739,
+  "source": "Bảng tọa độ 4 hố kiểm tra Bãi 1 · 31/12/2026 · Easting (Đông), Northing (Bắc)",
+  "kind": "manual",
+  "comparison": {
+   "e": 570695.916,
+   "n": 2394083.699,
+   "dist": 3.9995827295501756,
+   "label": "Phiếu đổ nước KT1-2 (K5, K4) · Chỉ dùng để đối chiếu"
+  }
  },
  "KP1-68": {
   "e": 570697.72,
@@ -205,17 +217,17 @@ const locations={
   }
  },
  "KT1-3": {
-  "e": 570702.2398,
-  "n": 2394080.683,
-  "lat": 21.64106166,
-  "lng": 105.68493356,
-  "source": "Bảng tọa độ hố kiểm tra Bãi 1 · 30/12/2026 · X (Đông) lấy từ cột Y, Y (Bắc) lấy từ cột X",
+  "e": 570698.64,
+  "n": 2394082.4,
+  "lat": 21.64107731,
+  "lng": 105.68489885,
+  "source": "Bảng tọa độ 4 hố kiểm tra Bãi 1 · 31/12/2026 · Easting (Đông), Northing (Bắc)",
   "kind": "manual",
   "comparison": {
    "e": 570698.64,
    "n": 2394082.4073,
-   "dist": 3.99146220442688,
-   "label": "Tọa độ cũ để đối chiếu · Phiếu đổ nước KT1-3 (K5, K4) · Không dùng cho ghim"
+   "dist": 0.007300000172108412,
+   "label": "Phiếu đổ nước KT1-3 (K5, K4) · Chỉ dùng để đối chiếu"
   }
  },
  "KP2-68": {
@@ -233,17 +245,17 @@ const locations={
   }
  },
  "KT1-4": {
-  "e": 570698.6344,
-  "n": 2394082.403,
-  "lat": 21.64107734,
-  "lng": 105.6848988,
-  "source": "Bảng tọa độ hố kiểm tra Bãi 1 · 30/12/2026 · X (Đông) lấy từ cột Y, Y (Bắc) lấy từ cột X",
+  "e": 570695.01,
+  "n": 2394084,
+  "lat": 21.64109191,
+  "lng": 105.68486386,
+  "source": "Bảng tọa độ 4 hố kiểm tra Bãi 1 · 31/12/2026 · Easting (Đông), Northing (Bắc)",
   "kind": "manual",
   "comparison": {
    "e": 570695.0189,
    "n": 2394084.1295,
-   "dist": 4.006574908727669,
-   "label": "Tọa độ cũ để đối chiếu · KT1-4 (K5, K4) · Không dùng cho ghim"
+   "dist": 0.12980546964631215,
+   "label": "Phiếu đổ nước KT1-4 (K5, K4) · Chỉ dùng để đối chiếu"
   }
  },
  "KP1-69": {
@@ -410,8 +422,6 @@ const pinPair=p=>p.lat.toFixed(8)+','+p.lng.toFixed(8)
 const pinUrl=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(pinPair(p))
 const mapFrame=p=>'https://www.google.com/maps?hl=vi&q='+encodeURIComponent(pinPair(p))+'&z=19&t=k&output=embed'
 const mapNotes={
- 'KT1-1':'Dùng phiếu đổ nước. Phiếu ép nước ghi E 570.703,148 m, N 2.394.080,254 m, cách 4,01 m.',
- 'KT1-2':'Dùng phiếu đổ nước. Phiếu ép nước ghi E 570.699,548 m, N 2.394.081,976 m, cách 4,02 m.',
  'KP1-68':'Cả 5 phiếu ép nước trùng tọa độ. Phiếu đổ nước cùng tọa độ nhưng ô D6 ghi KP2-67.',
  'KP1-69':'Dùng K5 và K4 của bảng tính đổ nước. Giá trị trên phiếu hiện trường và phiếu ép nước không thống nhất.',
  'KP2-146':'Tọa độ Bắc theo CSV là 2.394.358,078 m. Ô E178 trong bảng tổng hợp ghi 22.394.358,078 m, thừa một chữ số 2.',
@@ -428,9 +438,9 @@ function pinComparison(p){
 }
 // Only the text callouts are manually positioned. Points use a uniform scale in metres.
 const callouts={
- 'KP1-69':[49,69],'KP2-69':[138,68],'KT1-4':[108,267],'KP1-68':[49,212],
- 'KT1-3':[291,276],'KT1-2':[49,163],'KP2-68':[220,91],'KP1-67':[221,325],
- 'KT1-1':[184,233],'KP2-67':[305,121],'KP1-66':[389,332],'KP2-66':[399,178],'KP1-65':[428,233],
+ 'KP1-69':[49,69],'KP2-69':[138,68],'KT1-4':[49,164],'KP1-68':[49,212],
+ 'KT1-3':[127,253],'KT1-2':[181,286],'KP2-68':[220,91],'KP1-67':[221,325],
+ 'KT1-1':[286,270],'KP2-67':[305,121],'KP1-66':[389,332],'KP2-66':[399,178],'KP1-65':[428,233],
  'KP1-147':[51,67],'KP2-147':[228,60],'KP2-146':[228,112],'KP1-146':[51,135],
  'KT2-2':[51,171],'KP2-145':[228,174],'KP1-145':[51,211],'KT2-1':[51,244],
  'KP2-144':[228,230],'KP1-144':[51,283],'KP1-143':[228,335]
@@ -455,7 +465,7 @@ function sitePlan(rows,b){
  <path d="M16 371v6h${s*2}v-6" fill="none" stroke="#486672" stroke-width="2"/><text x="${24+s*2}" y="380" font-size="13" fill="#486672">2 m</text>
  </svg>`
 }
-// The Bãi 1 coordinate table lists northing first for KT1-3 and KT1-4. The dashboard and CSV use X = E and Y = N.
+// The dashboard and CSV use X = Easting and Y = Northing.
 function correctedXY(p){
  return '<b>X (Đông) '+fmt(p.e,4)+' m</b> · <b>Y (Bắc) '+fmt(p.n,3)+' m</b>'
 }
@@ -486,7 +496,7 @@ function mapPanel(all){
  <p class="pin-source"><span><strong>Theo tim tuyến COT · VN-2000, múi 3°, trục 105°.</strong> Ghim chỉ dùng để tra cứu. Cần kiểm tra mốc trắc địa trước khi định vị tại hiện trường.</span></p>
  <details class="note"><summary>Nguồn tọa độ và lưu ý khi sử dụng</summary><p>Sơ đồ từng bãi có thước tỷ lệ riêng. Chọn một hố để đổi ghim Google Maps. Nhập tệp KML vào Google Earth hoặc Google My Maps để xem tất cả các điểm đã lọc.</p>
  <p>VN-2000, múi 3°, kinh tuyến trục 105°, k₀ = 0,9999 (EPSG:5897). Chuyển sang WGS 84 bằng PROJ, phép chuyển EPSG:6960. Cả 32 đỉnh của hai tuyến trong bản vẽ DXF khớp với tệp KML tim tuyến COT ngày 26/09/2026 khi dùng hệ này. Báo cáo khảo sát ghi múi 6° cho các điểm lộ địa chất. Áp dụng múi 6° cho bảng hố khoan làm ghim lệch khoảng 719 m so với tim tuyến.</p>
- <p>KT1-3 và KT1-4 dùng bảng tọa độ Bãi 1 ngày 30/12/2026. X (Đông) lấy từ cột Y và Y (Bắc) lấy từ cột X. KP1-68 dùng phiếu ép nước. Các hố còn lại ở Bãi 1 và hai hố KT2-1, KT2-2 dùng phiếu đổ nước. KT1-1 và KT1-2 chênh khoảng 4 m giữa hai loại phiếu.</p>
+ <p>KT1-1 đến KT1-4 dùng bảng tọa độ Bãi 1 cập nhật ngày 31/12/2026. X (Đông) lấy từ cột Easting và Y (Bắc) lấy từ cột Northing. KP1-68 dùng phiếu ép nước. Các hố còn lại ở Bãi 1 và hai hố KT2-1, KT2-2 dùng phiếu đổ nước. KT1-1 và KT1-2 chênh khoảng 4 m giữa hai loại phiếu.</p>
  <p>Bãi 2 ưu tiên Bãi 2 (1).csv cho 8 hố trùng mã sau khi chuẩn hóa KP-1- thành KP1-. Tọa độ KP1-143 và KP1-147 lần lượt cách vị trí trên phiếu đổ nước 4,17 m và 2,59 m. Các giá trị thí nghiệm và phụt vữa vẫn theo mã hố trong hồ sơ.</p>
  <p>KP2-147 tạm dùng tọa độ từ bảng tổng hợp ngày 19/12.</p><p>Độ lệch là khoảng cách phẳng giữa hai nguồn tọa độ. Tệp KML chỉ gồm các hố đang hiển thị.</p></details></section>`
 }
