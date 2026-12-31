@@ -16,10 +16,11 @@ function icon(k){return '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24
 for(let i of ['home','results','detail','sourceBtn'])$(i).insertAdjacentHTML('afterbegin',icon(i==='sourceBtn'?'info':i))
 const fmt=(v,d=2)=>v==null?'—':v.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
 const exp=v=>v===null?'Mất nước':v===0?'0':v.toExponential(3).replace('.',',').replace(/e-(\d+)/,(_,e)=>' × 10⁻'+[...e].map(i=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[i]).join(''));
+const groutColors=['#84512b','#23844f','#d5aa00','#ce570d']
 const isKT=h=>h.id.startsWith('KT'),byId=n=>holes.find(h=>h.id===n),sum=(a,f)=>a.reduce((p,h)=>p+f(h),0),mass=(h,i)=>h.grout.length?sum(h.grout,r=>r[i]):null;
 const pic=h=>!!corePhotos[h.id]?.length,range=(a,b)=>fmt(a)+'–'+fmt(b),tag=h=>'<span class="pill '+(isKT(h)?'kt">Kiểm tra':'">Khoan phụt')+'</span>';
 const maxLU=h=>h.lu.length?Math.max(...h.lu.map(t=>t[2])):null;
-const dot=c=>'<i class="dot" style="--c:'+c+'"></i>',colors=['#84512b','#23844f','#d5aa00','#ce570d','#c22840','#63758b'],levels=['< 1','1 đến < 3','3 đến < 10','10 đến 100','> 100','0 LU ghi nhận'],color=x=>x===null?'#111':colors[x===0?5:x<1?0:x<3?1:x<10?2:x<=100?3:4];
+const dot=c=>'<i class="dot" style="--c:'+c+'"></i>',colors=['#096332','#82d676','#d5aa00','#d52732','#7b32bb','#63758b'],levels=['< 1','1 đến < 3','3 đến < 10','10 đến 100','> 100','0 LU ghi nhận'],color=x=>x===null?'#111':colors[x===0?5:x<1?0:x<3?1:x<10?2:x<=100?3:4];
 let area=0,metric='rl',kind='',query='',selected='KT1-1',result='tham',view='interactive';
 const current=()=>holes.filter(h=>!area||h.area===area),scope=()=>area?'Bãi '+area:'Cả hai bãi'
 const choices=(arr,key,v)=>'<div class="tabs">'+arr.map(([id,t])=>'<button class="'+(id==v?'active':'')+'" data-'+key+'="'+id+'">'+t+'</button>').join('')+'</div>';
@@ -634,7 +635,7 @@ function profileChart(a,type){
   series(h).forEach((ar,j)=>{
    if(!ar.length&&!both)b+=svgText(xx,y(30),'—')
    ar.forEach(([a0,a1,v,kg],index)=>{
-    let lu=isLu||both&&j===1,c=isG?colors[v<100?0:v<500?1:v<1000?2:3]:color(lu?v:v==null?null:v/1.3e-5)
+    let lu=isLu||both&&j===1,c=isG?groutColors[v<100?0:v<500?1:v<1000?2:3]:color(lu?v:v==null?null:v/1.3e-5)
     let overlap=lu&&h.id==='KP1-69'&&index<2
     let w=both?19:Math.min(56,step*.74),left=xx-w/2+(both?(j-.5)*23:0)
     if(overlap){w/=2;left+=index*w}
@@ -645,7 +646,7 @@ function profileChart(a,type){
     b+=hit(h,range(a0,a1)+' m&#10;'+range(h.z-a0,h.z-a1)+' mRL&#10;'+note)+rect(left,top,w,height,c,1,'stroke="white" stroke-width=".65"')
     if(!both&&height>=13&&w>=25&&(isLu||isG)){
      let value=isG?fmt(v,0):fmt(v)
-     b+=svgText(left+w/2,top+height/2+3.5,value,'middle','style="font-size:'+(overlap?9:11)+'px;font-weight:600;fill:'+(c===colors[2]?'#222':'white')+'"')
+     b+=svgText(left+w/2,top+height/2+3.5,value,'middle','style="font-size:'+(overlap?9:11)+'px;font-weight:600;fill:'+(c===colors[1]||c===colors[2]?'#222':'white')+'"')
     }
     b+='</g>'
    })
@@ -701,7 +702,7 @@ function results(){
  const latest=a.map(h=>h.luSheet?.updated||h.luSheet?.date).filter(Boolean).sort((a,b)=>a.split('/').reverse().join('').localeCompare(b.split('/').reverse().join(''))).at(-1)
  if(!org&&(both||isL)&&latest)stamp='Cập nhật '+latest
  if(org&&img==='tham'&&holes.some(h=>h.luSheet))stamp+=' · Hình lưu trước khi bổ sung phiếu KT1-3, KT1-4 và KT2-1'
- const chartKey=isG?legend(['< 100 lít','100 đến < 500','500 đến < 1.000','≥ 1.000'].map((t,i)=>[colors[i],t])):permeabilityLegend(result)
+ const chartKey=isG?legend(['< 100 lít','100 đến < 500','500 đến < 1.000','≥ 1.000'].map((t,i)=>[groutColors[i],t])):permeabilityLegend(result)
  const luInfo=isG?'':'<p class="sub"><strong>1 LU (Lugeon)</strong> tương ứng với lưu lượng nước hấp thụ 1 lít/phút cho mỗi mét chiều dài đoạn thí nghiệm ở áp lực 1 MPa (10 bar).</p>'+
   '<p class="sub">Các khoảng LU theo quy ước của dự án, tham chiếu Phụ lục D.2 TCVN 8477. Hệ số thấm quy đổi gần đúng theo TCVN 9149:2024.</p>'
  let note=isG?'Tính cả các đoạn bắt đầu từ 0 m. Xem bản gốc để tra cấp phối và xi măng theo từng đoạn.':isL?'LU theo phiếu ép nước. Hai ô song song tại KP1-69 là các khoảng chồng lấn.':'K (cm/s) đo bằng đổ nước. '+(both?'Cột bên phải mỗi hố là K quy đổi từ ép nước theo K ≈ 1,3 × 10⁻⁵ × LU.':'Ngưỡng so sánh 3 LU tương đương 3,90 × 10⁻⁵ cm/s.')

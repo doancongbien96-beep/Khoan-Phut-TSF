@@ -63,14 +63,16 @@ function profileLog(h){
  const headers=[[photo?byTray?'Khay':'Hiệp':'Đoạn','số'],['Sâu','m'],['Cao độ','mRL'],['Đới','hồ sơ Excel'],...(photo?[[byTray?'Ảnh nõn theo khay':'Nõn khoan theo hiệp',byTray?'Khoảng sâu theo tên ảnh':'Chọn ảnh để xem khay nõn']]:[[journal?'Nhật ký khoan':'Khoảng tra cứu','Chưa có ảnh nõn']]),['Đổ nước và ép nước','K (cm/s) · LU'],[first?'Phụt vữa · 17/12/2026':'Phụt vữa','Lít · Xi măng (kg) · Áp suất (bar)']]
  const peak=Math.max(0,...grout.map(t=>t.v))
  const test=t=>{
-  const water=t.group==='w',c=water?t.v===null?'#111':'#037582':color(t.v),k=water?t.v:t.v*1.3e-5
+  const water=t.group==='w',k=water?t.v:t.v*1.3e-5
+  const c=color(water&&k!=null?k/1.3e-5:t.v)
+  const ink=c===colors[1]?'#225a21':c===colors[2]?'#745b00':c
   const shared=tests.filter(o=>o.a<t.b&&o.b>t.a)
   const lane=shared.length>1?'left:'+(shared.indexOf(t)*50)+'%;width:50%;':''
   const small=(t.b-t.a)*scale<75
   return `<button class="k-box ${lane?'k-lane':''} ${small?'k-short':''}" ${action(t,lane)}><span style="--tone:${c}">
    <b>${water&&!small?'Đổ nước · ':''}${range(t.a,t.b)} m</b><small>${rl(t)}</small>
-   <strong>${water?t.v===null?'Mất nước':'K = '+exp(k):value(t)}</strong>
-   ${water?(first?'<small>Q ổn định 2,19 lít/phút</small>':''):'<b style="color:var(--tone)">'+(t.v<3?'Dưới 3 LU':lane?'≥ 3 LU':'Gấp '+fmt(t.v/3)+' lần ngưỡng 3 LU')+'</b><small>K ≈ '+exp(k)+'</small>'}
+   <strong style="color:${ink}">${water?t.v===null?'Mất nước':'K = '+exp(k):value(t)}</strong>
+   ${water?(first?'<small>Q ổn định 2,19 lít/phút</small>':''):'<b style="color:${ink}">'+(t.v<3?'Dưới 3 LU':lane?'≥ 3 LU':'Gấp '+fmt(t.v/3)+' lần ngưỡng 3 LU')+'</b><small>K ≈ '+exp(k)+'</small>'}
    </span></button>`
  }
  const injection=t=>{
