@@ -47,7 +47,8 @@ function elevationChart(rows){
  rows.forEach((h,i)=>{
   const x=left+(i+.5)*step,w=Math.min(36,step*.56)
   const info=valid(h)?'Miệng hố '+fmt(h.z)+' mRL&#10;Đáy hố '+fmt(h.z-h.depth)+' mRL&#10;Độ sâu '+fmt(h.depth)+' m':'Thiếu cao độ hoặc độ sâu'
-  b+=hit(h,info)+rect(x-step/2,1,step,H-5,'#eaf4f4',3,'class="shade"')
+  const station=stationB1(h)
+  b+=hit(h,info+(station==null?'':'&#10;Dọc tuyến từ KP1-65 · '+fmt(station,1)+' m'))+rect(x-step/2,1,step,H-5,'#eaf4f4',3,'class="shade"')
   if(valid(h)){
    const base=h.z-h.depth
    b+=rect(x-w/2,y(h.z),w,y(base)-y(h.z),isKT(h)?'#e69a47':'#10877f',2)
@@ -417,6 +418,22 @@ const locations={
   "kind": "summary"
  }
 }
+// Project Site 1 collars onto the KP1-65 → KP1-69 axis, keeping the original coordinates.
+function stationB1(h){
+ const a=locations['KP1-65'],b=locations['KP1-69'],p=locations[h.id]
+ if(h.area!==1||!a||!b||!p)return null
+ const east=b.e-a.e,north=b.n-a.n,len=Math.hypot(east,north)
+ if(!len)return null
+ return Math.round(10*((p.e-a.e)*east+(p.n-a.n)*north)/len)/10
+}
+// At the same station (0.1 m precision), show the KP hole before the KT hole.
+holes.sort((a,b)=>{
+ if(a.area!==b.area)return a.area-b.area
+ if(a.area!==1)return 0
+ const x=stationB1(a),y=stationB1(b)
+ if(x===null||y===null)return Number(x===null)-Number(y===null)
+ return x-y||Number(isKT(a))-Number(isKT(b))
+})
 let mapChoice='KT1-1'
 const pinPair=p=>p.lat.toFixed(8)+','+p.lng.toFixed(8)
 const pinUrl=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(pinPair(p))
@@ -546,10 +563,11 @@ function home(){
  const ktLength=inspectionLengths(a)
  const elevations=metric==='rl'
  const chartTitle=elevations?'Cao độ miệng và đáy hố khoan':'Khối lượng theo hố khoan'
+ const orderNote=area===2?'':'Bãi 1 xếp theo hướng KP1-65 → KP1-69. Khoảng cách giữa các cột không theo tỷ lệ thực địa. '
  const chartNote=elevations?'Số trên và dưới mỗi cột là cao độ miệng và đáy hố. Cao độ đáy bằng cao độ miệng trừ chiều sâu khoan, tính theo hố đứng. Nét đứt đánh dấu 52 mRL.':
   'Số liệu ngày 19/12/2026 gồm cả đoạn từ 0 m. Dấu gạch ngang chỉ hố chưa có số liệu phụt.'
  app.innerHTML='<div class="overview-pin"><div class="shell">'+title('Tổng quan khoan phụt',areas())+'<div class="cards overview-cards">'+card('drill','Tổng số hố',a.length,'hố',kp.length+' khoan phụt · '+(a.length-kp.length)+' kiểm tra')+card('ruler','Chiều dài khoan KP',fmt(km),'m',kp.length+' hố KP · <button class="link" data-info>Đối chiếu ↗</button>')+ktLength.card+card('drop','Vữa hấp thụ',fmt(sum(gr,h=>mass(h,2)),1),'lít',gr.length+' hố có dữ liệu phụt')+card('cube','Xi măng hấp thụ',fmt(sum(gr,h=>mass(h,3))/1000),'tấn','Cập nhật 19/12/2026')+'</div></div></div><div class="shell overview-body">'+
- '<section class="panel block volumes"><div class="row"><div><h2>'+chartTitle+'</h2><p class="sub">'+scope()+' · Chọn cột để xem hồ sơ</p></div><select id="metric" aria-label="Chỉ tiêu khối lượng">'+[['rl','Cao độ (mRL)'],['kg','Xi măng (tấn)'],['l','Vữa (lít)']].map(([id,t])=>'<option value="'+id+'" '+(id===metric?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+legend([['#10877f','Khoan phụt'],['#e69a47','Kiểm tra']])+barChart(a)+'<p class="note">'+chartNote+'</p></section>'+
+ '<section class="panel block volumes"><div class="row"><div><h2>'+chartTitle+'</h2><p class="sub">'+scope()+' · Chọn cột để xem hồ sơ</p></div><select id="metric" aria-label="Chỉ tiêu khối lượng">'+[['rl','Cao độ (mRL)'],['kg','Xi măng (tấn)'],['l','Vữa (lít)']].map(([id,t])=>'<option value="'+id+'" '+(id===metric?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+legend([['#10877f','Khoan phụt'],['#e69a47','Kiểm tra']])+barChart(a)+'<p class="note">'+orderNote+chartNote+'</p></section>'+
  mapPanel(a)+
  '<section class="panel block"><div class="row"><h2>Danh sách hố khoan <span class="thin" id="count"></span></h2><div class="bar"><label class="search">'+icon('search')+'<input id="query" type="search" aria-label="Tìm hố" placeholder="Tìm mã hố…"></label><select id="kind" aria-label="Loại hố"><option value="">Tất cả loại hố</option><option value="KP">Khoan phụt</option><option value="KT">Kiểm tra</option></select><button id="csv" class="mini">'+icon('save')+'Xuất CSV</button></div></div><div class="tabular scroll" id="list"></div></section></div>'
  overviewSize?.disconnect()
