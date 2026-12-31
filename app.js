@@ -245,16 +245,16 @@ const locations={
   }
  },
  "KT1-4": {
-  "e": 570695.01,
-  "n": 2394084,
-  "lat": 21.64109191,
-  "lng": 105.68486386,
-  "source": "Bảng tọa độ 4 hố kiểm tra Bãi 1 · 31/12/2026 · Easting (Đông), Northing (Bắc)",
+  "e": 570702.2336,
+  "n": 2394080.685,
+  "lat": 21.64106168,
+  "lng": 105.6849335,
+  "source": "Trung điểm giữa KP1-67 và KT1-1 · 31/12/2026 · Tọa độ tính toán, chưa xác nhận tại hiện trường",
   "kind": "manual",
   "comparison": {
    "e": 570695.0189,
    "n": 2394084.1295,
-   "dist": 0.12980546964631215,
+   "dist": 7.994778066866178,
    "label": "Phiếu đổ nước KT1-4 (K5, K4) · Chỉ dùng để đối chiếu"
   }
  },
@@ -438,9 +438,9 @@ function pinComparison(p){
 }
 // Only the text callouts are manually positioned. Points use a uniform scale in metres.
 const callouts={
- 'KP1-69':[49,69],'KP2-69':[138,68],'KT1-4':[49,164],'KP1-68':[49,212],
- 'KT1-3':[127,253],'KT1-2':[181,286],'KP2-68':[220,91],'KP1-67':[221,325],
- 'KT1-1':[286,270],'KP2-67':[305,121],'KP1-66':[389,332],'KP2-66':[399,178],'KP1-65':[428,233],
+ 'KP1-69':[49,69],'KP2-69':[138,68],'KT1-4':[267,306],'KP1-68':[49,212],
+ 'KT1-3':[127,253],'KT1-2':[169,288],'KP2-68':[220,91],'KP1-67':[206,339],
+ 'KT1-1':[300,272],'KP2-67':[305,121],'KP1-66':[389,332],'KP2-66':[399,178],'KP1-65':[428,233],
  'KP1-147':[51,67],'KP2-147':[228,60],'KP2-146':[228,112],'KP1-146':[51,135],
  'KT2-2':[51,171],'KP2-145':[228,174],'KP1-145':[51,211],'KT2-1':[51,244],
  'KP2-144':[228,230],'KP1-144':[51,283],'KP1-143':[228,335]
@@ -496,7 +496,7 @@ function mapPanel(all){
  <p class="pin-source"><span><strong>Theo tim tuyến COT · VN-2000, múi 3°, trục 105°.</strong> Ghim chỉ dùng để tra cứu. Cần kiểm tra mốc trắc địa trước khi định vị tại hiện trường.</span></p>
  <details class="note"><summary>Nguồn tọa độ và lưu ý khi sử dụng</summary><p>Sơ đồ từng bãi có thước tỷ lệ riêng. Chọn một hố để đổi ghim Google Maps. Nhập tệp KML vào Google Earth hoặc Google My Maps để xem tất cả các điểm đã lọc.</p>
  <p>VN-2000, múi 3°, kinh tuyến trục 105°, k₀ = 0,9999 (EPSG:5897). Chuyển sang WGS 84 bằng PROJ, phép chuyển EPSG:6960. Cả 32 đỉnh của hai tuyến trong bản vẽ DXF khớp với tệp KML tim tuyến COT ngày 26/09/2026 khi dùng hệ này. Báo cáo khảo sát ghi múi 6° cho các điểm lộ địa chất. Áp dụng múi 6° cho bảng hố khoan làm ghim lệch khoảng 719 m so với tim tuyến.</p>
- <p>KT1-1 đến KT1-4 dùng bảng tọa độ Bãi 1 cập nhật ngày 31/12/2026. X (Đông) lấy từ cột Easting và Y (Bắc) lấy từ cột Northing. KP1-68 dùng phiếu ép nước. Các hố còn lại ở Bãi 1 và hai hố KT2-1, KT2-2 dùng phiếu đổ nước. KT1-1 và KT1-2 chênh khoảng 4 m giữa hai loại phiếu.</p>
+ <p>KT1-1 đến KT1-3 dùng bảng tọa độ Bãi 1 cập nhật ngày 31/12/2026. X (Đông) lấy từ cột Easting và Y (Bắc) lấy từ cột Northing. KT1-4 dùng tọa độ trung điểm giữa KP1-67 và KT1-1, chưa xác nhận tại hiện trường. KP1-68 dùng phiếu ép nước. Các hố còn lại ở Bãi 1 và hai hố KT2-1, KT2-2 dùng phiếu đổ nước. KT1-1 và KT1-2 chênh khoảng 4 m giữa hai loại phiếu.</p>
  <p>Bãi 2 ưu tiên Bãi 2 (1).csv cho 8 hố trùng mã sau khi chuẩn hóa KP-1- thành KP1-. Tọa độ KP1-143 và KP1-147 lần lượt cách vị trí trên phiếu đổ nước 4,17 m và 2,59 m. Các giá trị thí nghiệm và phụt vữa vẫn theo mã hố trong hồ sơ.</p>
  <p>KP2-147 tạm dùng tọa độ từ bảng tổng hợp ngày 19/12.</p><p>Độ lệch là khoảng cách phẳng giữa hai nguồn tọa độ. Tệp KML chỉ gồm các hố đang hiển thị.</p></details></section>`
 }
