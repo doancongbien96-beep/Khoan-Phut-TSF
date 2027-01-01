@@ -16,11 +16,11 @@ function icon(k){return '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24
 for(let i of ['home','results','detail','sourceBtn'])$(i).insertAdjacentHTML('afterbegin',icon(i==='sourceBtn'?'info':i))
 const fmt=(v,d=2)=>v==null?'—':v.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
 const exp=v=>v===null?'Mất nước':v===0?'0':v.toExponential(3).replace('.',',').replace(/e-(\d+)/,(_,e)=>' × 10⁻'+[...e].map(i=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[i]).join(''));
-const groutColors=['#84512b','#23844f','#d5aa00','#ce570d']
 const isKT=h=>h.id.startsWith('KT'),byId=n=>holes.find(h=>h.id===n),sum=(a,f)=>a.reduce((p,h)=>p+f(h),0),mass=(h,i)=>h.grout.length?sum(h.grout,r=>r[i]):null;
 const pic=h=>!!corePhotos[h.id]?.length,range=(a,b)=>fmt(a)+'–'+fmt(b),tag=h=>'<span class="pill '+(isKT(h)?'kt">Kiểm tra':'">Khoan phụt')+'</span>';
 const maxLU=h=>h.lu.length?Math.max(...h.lu.map(t=>t[2])):null;
 const dot=c=>'<i class="dot" style="--c:'+c+'"></i>',colors=['#096332','#82d676','#d5aa00','#d52732','#7b32bb','#63758b'],levels=['< 1','1 đến < 3','3 đến < 10','10 đến 100','> 100','0 LU ghi nhận'],color=x=>x===null?'#111':colors[x===0?5:x<1?0:x<3?1:x<10?2:x<=100?3:4];
+const groutColors=colors.slice(0,4)
 let area=0,metric='rl',kind='',query='',selected='KT1-1',result='tham',view='interactive';
 const current=()=>holes.filter(h=>!area||h.area===area),scope=()=>area?'Bãi '+area:'Cả hai bãi'
 const choices=(arr,key,v)=>'<div class="tabs">'+arr.map(([id,t])=>'<button class="'+(id==v?'active':'')+'" data-'+key+'="'+id+'">'+t+'</button>').join('')+'</div>';
