@@ -744,7 +744,8 @@ function luOffset(h){
 function luCaption(h){
  const s=h.luSheet
  if(!s)return 'Giá trị đo và K quy đổi gần đúng'
- const stamp=s.dateReview?'Cập nhật '+s.updated+' · Ô L6 ghi '+s.date+', cần xác nhận năm thí nghiệm':'Phiếu ngày '+s.date
+ const review=s.segments?.filter(part=>part.date==='31/12/2036').length
+ const stamp=s.dateReview?'Cập nhật '+s.updated+' · '+review+'/'+s.segments.length+' trang ghi 31/12/2036 ở ô L6, cần xác nhận năm thí nghiệm':'Phiếu ngày '+s.date
  return stamp+' · '+s.rock+' · '+(h.lu.length===1?'Chỉ có kết quả cho đoạn '+range(h.lu[0][0],h.lu[0][1])+' m.':h.lu.length+' đoạn có số liệu, mỗi đoạn tính riêng.')
 }
 function luStages(h){
@@ -756,14 +757,14 @@ function luStages(h){
   const columns=['Cấp',...(times?['Thời gian tính (phút)']:[]),'Áp kế (kg/cm²)','Áp lực hiệu dụng (kg/cm²)','Q (lít/phút)','LU']
   const rows=part.stages.map(([p,head,q,v,minutes],i)=>tr([i+1,...(times?[fmt(minutes,0)]:[]),fmt(p,1),fmt(head,3),fmt(q),fmt(v,4)]))
   return (part.note?'<p class="notice">'+range(a,b)+' m · '+part.note+'</p>':'')+
-   '<details class="note"><summary style="cursor:pointer;color:var(--teal);font-weight:600">'+range(a,b)+' m · Chi tiết '+part.stages.length+' cấp áp lực</summary><div class="scroll tabular">'+table(columns,rows)+'</div><p>Phiếu Lugeon '+h.id+' · Trang '+part.sheet+' · Trung bình tại ô E28 bằng '+fmt(lu,4)+' LU.</p></details>'
+   '<details class="note"><summary style="cursor:pointer;color:var(--teal);font-weight:600">'+range(a,b)+' m · Chi tiết '+part.stages.length+' cấp áp lực'+(part.date?' · L6 ghi '+part.date:'')+'</summary><div class="scroll tabular">'+table(columns,rows)+'</div><p>Phiếu Lugeon '+h.id+' · Trang '+part.sheet+' · Trung bình tại ô E28 bằng '+fmt(lu,4)+' LU.</p></details>'
  }).join('')
 }
 function detail(){
  let h=byId(selected),id=h.id,idx=holes.indexOf(h)
  let sel='<div class="bar"><select id="pick" aria-label="Chọn hố khoan">'+[1,2].map(a=>'<optgroup label="Bãi '+a+'">'+holes.filter(e=>e.area===a).map(e=>'<option '+(e.id===id?'selected':'')+'>'+e.id+'</option>').join('')+'</optgroup>').join('')+'</select><button data-id="'+holes[(idx+holes.length-1)%holes.length].id+'" aria-label="Hố trước">←</button><button data-id="'+holes[(idx+1)%holes.length].id+'" aria-label="Hố sau">→</button></div>'
  let log=pic(h)?corePanel(h):''
- const flags={'KT2-1':'Đoạn 48–53 m chồng lấn với hai đoạn 44,5–49,5 m và 49,5–54,5 m. Kết quả cập nhật 0,5326 LU thay cho 0,5242 LU. Cả 5 phép thử được tính riêng.','KP1-144':'Chiều sâu 57,50 m theo đoạn cuối. Ô tổng ghi 67,50 m, cần đối chiếu.','KP1-65':'Đoạn ép nước và phụt cuối đến 33,00 m, vượt chiều sâu khoan ghi nhận 32,20 m.','KP2-66':'Đoạn phụt cuối đến 33,00 m, vượt chiều sâu khoan ghi nhận 32,80 m.','KT1-1':'Mốc 27,30 m được dùng để nối hai đoạn LU cuối trên biểu đồ. Điểm đầu đoạn cuối trong bảng ghi 27,00 m.','KP1-69':'Hai đoạn ép nước 12–17 m và 14–19 m chồng lấn.','KT1-3':'Mực nước ngầm tạm lấy sâu 6,00 m theo bảng tính.','KT1-4':'Mực nước ngầm tạm lấy sâu 6,00 m theo bảng tính.'}
+ const flags={'KT2-1':'Đoạn 48–53 m chồng lấn với hai đoạn 44,5–49,5 m và 49,5–54,5 m. Kết quả cập nhật 0,5326 LU thay cho 0,5242 LU. Cả 5 phép thử được tính riêng.','KP1-144':'Chiều sâu 57,50 m theo đoạn cuối. Ô tổng ghi 67,50 m, cần đối chiếu.','KP1-65':'Đoạn ép nước và phụt cuối đến 33,00 m, vượt chiều sâu khoan ghi nhận 32,20 m.','KP2-66':'Đoạn phụt cuối đến 33,00 m, vượt chiều sâu khoan ghi nhận 32,80 m.','KT1-1':'Mốc 27,30 m được dùng để nối hai đoạn LU cuối trên biểu đồ. Điểm đầu đoạn cuối trong bảng ghi 27,00 m.','KP1-69':'Hai đoạn ép nước 12–17 m và 14–19 m chồng lấn.','KT1-3':'Mực nước ngầm tạm lấy sâu 6,00 m theo bảng tính. Đoạn 25–30 m chồng lấn với 22–27 m và 27–33 m. Biểu đồ hiển thị song song và tính mỗi phép thử một lần.','KT1-4':'Mực nước ngầm tạm lấy sâu 6,00 m theo bảng tính.'}
  let intro=flags[id]||''
  if(h.luSheet?.offset)intro+=' '+luOffset(h)
  if(!h.depth)intro+=' Chưa xác nhận chiều sâu kết thúc hố. Độ sâu đổ nước cuối là '+fmt(h.water.at(-1)[1])+' m.'
