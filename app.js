@@ -617,6 +617,22 @@ function permeabilityLegend(type){
   <ul>${groups}</ul>
  </div>`
 }
+// Assign parallel tracks to intersecting tests. Touching intervals share a track.
+function testTracks(intervals){
+ const tracks=[]
+ const sorted=intervals.map(([a,b],i)=>({a,b,i})).sort((x,y)=>x.a-y.a||x.b-y.b)
+ let ends=[],group=[]
+ for(const {a,b,i} of sorted){
+  if(ends.every(end=>end<=a)){ends=[];group=[]}
+  let col=ends.findIndex(end=>end<=a)
+  if(col<0)col=ends.length
+  ends[col]=b
+  tracks[i]={col,count:1}
+  group.push(i)
+  for(const idx of group)tracks[idx].count=ends.length
+ }
+ return tracks
+}
 function profileChart(a,type){
  let W=Math.max(790,72*a.length+85),H=467,step=(W-75)/a.length,x=i=>55+(i+.5)*step,y=z=>380-5.25*z,b='',isG=type==='phut',isLu=type==='lu',both=type==='tham'
  let series=h=>isG?[aggregates(h)]:both?[h.water,h.lu]:[isLu?h.lu:h.water]
@@ -634,11 +650,12 @@ function profileChart(a,type){
   b+=hit(h,'Miệng '+fmt(h.z)+' mRL&#10;Nước ngầm '+fmt(h.gw)+' mRL')+rect(xx-step*.46,23,step*.92,415,'#c0e4e5',3,'class="shade" style="fill-opacity:.35"')+label(xx+5,400,h)+'</g>'
   series(h).forEach((ar,j)=>{
    if(!ar.length&&!both)b+=svgText(xx,y(30),'—')
+   const tracks=testTracks(ar)
    ar.forEach(([a0,a1,v,kg],index)=>{
     let lu=isLu||both&&j===1,c=isG?groutColors[v<100?0:v<500?1:v<1000?2:3]:color(lu?v:v==null?null:v/1.3e-5)
-    let overlap=lu&&h.id==='KP1-69'&&index<2
+    const track=tracks[index],overlap=lu&&track.count>1
     let w=both?19:Math.min(56,step*.74),left=xx-w/2+(both?(j-.5)*23:0)
-    if(overlap){w/=2;left+=index*w}
+    if(overlap){w/=track.count;left+=track.col*w}
     let top=y(h.z-a0),height=(a1-a0)*5.25
     let note=isG?fmt(v,1)+' lít · '+fmt(kg)+' kg':lu?fmt(v)+' LU':v===null?'Mất nước':'K = '+exp(v)+' cm/s'
     if(!isG&&v!==null&&v!==0)note+=' · '+permeabilityNames[colors.indexOf(c)]
@@ -701,11 +718,15 @@ function results(){
  let org=view==='original'
  const latest=a.map(h=>h.luSheet?.updated||h.luSheet?.date).filter(Boolean).sort((a,b)=>a.split('/').reverse().join('').localeCompare(b.split('/').reverse().join(''))).at(-1)
  if(!org&&(both||isL)&&latest)stamp='Cập nhật '+latest
- if(org&&img==='tham'&&holes.some(h=>h.luSheet))stamp+=' · Hình lưu trước khi bổ sung phiếu KT1-3, KT1-4 và KT2-1'
+ if(org&&img==='tham'&&holes.some(h=>h.luSheet))stamp+=' · Hình lưu trước khi bổ sung phiếu KT1-3, KT1-4, KT2-1 và KT2-2'
  const chartKey=isG?legend(['< 100 lít','100 đến < 500','500 đến < 1.000','≥ 1.000'].map((t,i)=>[groutColors[i],t])):permeabilityLegend(result)
  const luInfo=isG?'':'<p class="sub"><strong>1 LU (Lugeon)</strong> tương ứng với lưu lượng nước hấp thụ 1 lít/phút cho mỗi mét chiều dài đoạn thí nghiệm ở áp lực 1 MPa (10 bar).</p>'+
   '<p class="sub">Các khoảng LU theo quy ước của dự án, tham chiếu Phụ lục D.2 TCVN 8477. Hệ số thấm quy đổi gần đúng theo TCVN 9149:2024.</p>'
- let note=isG?'Tính cả các đoạn bắt đầu từ 0 m. Xem bản gốc để tra cấp phối và xi măng theo từng đoạn.':isL?'LU theo phiếu ép nước. Hai ô song song tại KP1-69 là các khoảng chồng lấn.':'K (cm/s) đo bằng đổ nước. '+(both?'Cột bên phải mỗi hố là K quy đổi từ ép nước theo K ≈ 1,3 × 10⁻⁵ × LU.':'Ngưỡng so sánh 3 LU tương đương 3,90 × 10⁻⁵ cm/s.')
+ let note=isG?'Tính cả các đoạn bắt đầu từ 0 m. Xem bản gốc để tra cấp phối và xi măng theo từng đoạn.':isL?'LU theo phiếu ép nước.':'K (cm/s) đo bằng đổ nước. '+(both?'Cột bên phải mỗi hố là K quy đổi từ ép nước theo K ≈ 1,3 × 10⁻⁵ × LU.':'Ngưỡng so sánh 3 LU tương đương 3,90 × 10⁻⁵ cm/s.')
+ if(both||isL){
+  const overlaps=a.filter(h=>testTracks(h.lu).some(t=>t.count>1)).map(h=>h.id)
+  if(overlaps.length)note+=' Các đoạn ép nước chồng lấn tại '+overlaps.join(' và ')+' được vẽ song song. Mỗi phép thử được tính một lần.'
+ }
  if((both||isL)&&a.some(h=>h.id==='KT1-4'))note+=' KT1-4, đoạn 12–17 m dùng kết quả trên phiếu, cần đối chiếu thời gian ở cấp 3.'
  let cmp=a.flatMap(h=>h.water.map(([u,v,k])=>tr([link(h),range(u,v),range(h.z-u,h.z-v),fmt(v-u),'<span class="key">'+dot(color(k==null?null:k/1.3e-5))+exp(k)+'</span>',k==null?'—':fmt(k/3.9e-5)+'×'],h.id)))
  app.innerHTML=title('Kết quả tổng hợp',org?'':areas())+
@@ -742,7 +763,7 @@ function detail(){
  let h=byId(selected),id=h.id,idx=holes.indexOf(h)
  let sel='<div class="bar"><select id="pick" aria-label="Chọn hố khoan">'+[1,2].map(a=>'<optgroup label="Bãi '+a+'">'+holes.filter(e=>e.area===a).map(e=>'<option '+(e.id===id?'selected':'')+'>'+e.id+'</option>').join('')+'</optgroup>').join('')+'</select><button data-id="'+holes[(idx+holes.length-1)%holes.length].id+'" aria-label="Hố trước">←</button><button data-id="'+holes[(idx+1)%holes.length].id+'" aria-label="Hố sau">→</button></div>'
  let log=pic(h)?corePanel(h):''
- const flags={'KP1-144':'Chiều sâu 57,50 m theo đoạn cuối. Ô tổng ghi 67,50 m, cần đối chiếu.','KP1-65':'Đoạn ép nước và phụt cuối đến 33,00 m, vượt chiều sâu khoan ghi nhận 32,20 m.','KP2-66':'Đoạn phụt cuối đến 33,00 m, vượt chiều sâu khoan ghi nhận 32,80 m.','KT1-1':'Mốc 27,30 m được dùng để nối hai đoạn LU cuối trên biểu đồ. Điểm đầu đoạn cuối trong bảng ghi 27,00 m.','KP1-69':'Hai đoạn ép nước 12–17 m và 14–19 m chồng lấn.','KT1-3':'Mực nước ngầm tạm lấy sâu 6,00 m theo bảng tính.','KT1-4':'Mực nước ngầm tạm lấy sâu 6,00 m theo bảng tính.'}
+ const flags={'KT2-1':'Đoạn 48–53 m chồng lấn với hai đoạn 44,5–49,5 m và 49,5–54,5 m. Kết quả cập nhật 0,5326 LU thay cho 0,5242 LU. Cả 5 phép thử được tính riêng.','KP1-144':'Chiều sâu 57,50 m theo đoạn cuối. Ô tổng ghi 67,50 m, cần đối chiếu.','KP1-65':'Đoạn ép nước và phụt cuối đến 33,00 m, vượt chiều sâu khoan ghi nhận 32,20 m.','KP2-66':'Đoạn phụt cuối đến 33,00 m, vượt chiều sâu khoan ghi nhận 32,80 m.','KT1-1':'Mốc 27,30 m được dùng để nối hai đoạn LU cuối trên biểu đồ. Điểm đầu đoạn cuối trong bảng ghi 27,00 m.','KP1-69':'Hai đoạn ép nước 12–17 m và 14–19 m chồng lấn.','KT1-3':'Mực nước ngầm tạm lấy sâu 6,00 m theo bảng tính.','KT1-4':'Mực nước ngầm tạm lấy sâu 6,00 m theo bảng tính.'}
  let intro=flags[id]||''
  if(h.luSheet?.offset)intro+=' '+luOffset(h)
  if(!h.depth)intro+=' Chưa xác nhận chiều sâu kết thúc hố. Độ sâu đổ nước cuối là '+fmt(h.water.at(-1)[1])+' m.'

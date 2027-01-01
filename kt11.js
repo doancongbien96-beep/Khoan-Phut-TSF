@@ -62,12 +62,13 @@ function profileLog(h){
  const byTray=runs[0]?.group==='c'
  const headers=[[photo?byTray?'Khay':'Hiệp':'Đoạn','số'],['Sâu','m'],['Cao độ','mRL'],['Đới','hồ sơ Excel'],...(photo?[[byTray?'Ảnh nõn theo khay':'Nõn khoan theo hiệp',byTray?'Khoảng sâu theo tên ảnh':'Chọn ảnh để xem khay nõn']]:[[journal?'Nhật ký khoan':'Khoảng tra cứu','Chưa có ảnh nõn']]),['Đổ nước và ép nước','K (cm/s) · LU'],[first?'Phụt vữa · 17/12/2026':'Phụt vữa','Lít · Xi măng (kg) · Áp suất (bar)']]
  const peak=Math.max(0,...grout.map(t=>t.v))
- const test=t=>{
+ const tracks=testTracks(tests.map(t=>[t.a,t.b]))
+ const test=(t,i)=>{
   const water=t.group==='w',k=water?t.v:t.v*1.3e-5
   const c=color(water&&k!=null?k/1.3e-5:t.v)
   const ink=c===colors[1]?'#225a21':c===colors[2]?'#745b00':c
-  const shared=tests.filter(o=>o.a<t.b&&o.b>t.a)
-  const lane=shared.length>1?'left:'+(shared.indexOf(t)*50)+'%;width:50%;':''
+  const {col,count}=tracks[i]
+  const lane=count>1?'left:'+(100*col/count)+'%;width:'+(100/count)+'%;':''
   const small=(t.b-t.a)*scale<75
   return `<button class="k-box ${lane?'k-lane':''} ${small?'k-short':''}" ${action(t,lane)}><span style="--tone:${c}">
    <b>${water&&!small?'Đổ nước · ':''}${range(t.a,t.b)} m</b><small>${rl(t)}</small>
